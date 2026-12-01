@@ -318,7 +318,7 @@ const RACES = {
     analysis:'Objectif 1h40 battu de 6 min sur 19,2 km mesurés. Boucles quasi identiques, FC 159 moy, max 172 : jamais au-dessus de la zone cible 160-174. Allure 4:55/km tenue jusqu\'au bout.'},
   utbv:{name:'Ultra Trail du Beaujolais Vert',short:'UTBV',date:'2026-10-10',km:42.53,dplus:2173,dminus:2173,altmin:317,altmax:827,loc:'Cublize, Beaujolais',
     prediction:'5h10 — 5h25', nutrition:'4 gels (km 10, 17, 23, 28 caféiné) + flasque 500 ml isotonique'},
-  saintelyon:{name:'Sainté-Lyon',short:'Sainté-Lyon',date:'2026-11-28',start:'23h30',km:80.65,dplus:2209,dminus:2537,altmin:164,altmax:926,loc:'Saint-Étienne → Lyon',prediction:'10h30 — 12h00',
+  saintelyon:{name:'Sainté-Lyon',short:'Sainté-Lyon',date:'2026-11-28',start:'23h30',time:'9h43:29',km:80.65,dplus:2209,dminus:2537,altmin:164,altmax:926,loc:'Saint-Étienne → Lyon',prediction:'10h30 — 12h00',
     notes:'Premier ultra nocturne. Terrain mixte sentier/bitume. Gestion du froid et de la fatigue nocturne.'}
 };
 
@@ -347,6 +347,35 @@ const SL_RAVITOS = [
   {km:60.3,short:'R4',name:'Soucieu-en-Jarrest',cutoff:'12h00',kind:'solide'},
   {km:66.6,short:'R5',name:'Chaponost',cutoff:'13h30',kind:'solide'}
 ];
+/* Résultat SaintéLyon 2026 (activité Strava 21162842580) : tours de 1 km, temps écoulé cumulé (s), km montre, FC moyenne par tour */
+const SL_RESULT = {id:'21162842580',startClock:[23,45,5],elapsed:35009,moving:33819,km:80.44,dplus:2513,hr:144,hrmax:170,
+  laps:{"t":[0,408,761,1136,1551,2037,2417,2749,3082,3433,3944,4547,5107,5548,6037,6361,6765,7108,7737,8270,8648,9244,9853,10261,10632,10995,11461,11905,12498,12910,13456,13837,14236,15251,15732,16147,16549,16984,17479,17819,18187,18810,19274,19696,20025,20475,20989,21534,21881,22367,22755,23099,23733,24211,24657,25038,25496,25905,26416,26761,27094,27520,27844,28171,28545,29146,29503,29944,30289,30624,30944,31374,31690,32035,32346,32862,33333,33829,34186,34544,34854,34994],"d":[0,1.0,2.0,3.0,4.0,5.0,6.0,7.0,8.0,9.0,10.0,11.0,12.0,13.0,14.0,15.0,16.0,17.0,18.0,19.0,20.0,21.0,22.0,23.0,24.0,25.0,26.0,27.0,28.0,29.0,30.0,31.0,32.0,33.0,34.0,35.0,36.0,37.0,38.0,39.0,40.0,41.0,42.0,43.0,44.0,45.0,46.0,47.0,48.0,49.0,50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0,69.0,70.0,71.0,72.0,73.0,74.0,75.0,76.0,77.0,78.0,79.0,80.0,80.444],"hr":[129,134,137,140,141,139,135,132,143,135,146,141,144,147,142,147,147,136,146,137,146,147,147,144,140,137,147,151,143,146,143,144,136,151,162,154,150,154,148,155,150,154,151,148,139,146,145,148,148,147,144,149,141,141,141,144,138,139,139,145,140,145,141,139,139,144,139,144,145,137,149,151,160,162,145,134,132,145,148,149,150]}};
+/* Temps réel (écoulé) au km du parcours : km montre ramené à la longueur de la trace */
+function slActualAt(km,total){
+  const L=SL_RESULT.laps,k=km*L.d[L.d.length-1]/(total||RACES.saintelyon.km);
+  for(let i=1;i<L.d.length;i++)if(L.d[i]>=k-1e-9){const f=(k-L.d[i-1])/(L.d[i]-L.d[i-1]);return L.t[i-1]+f*(L.t[i]-L.t[i-1])}
+  return L.t[L.t.length-1];
+}
+function slActualHr(a,b,total){
+  const L=SL_RESULT.laps,sc=L.d[L.d.length-1]/(total||RACES.saintelyon.km);let s=0,w=0;
+  for(let i=1;i<L.d.length;i++){const lo=Math.max(L.d[i-1],a*sc),hi=Math.min(L.d[i],b*sc);if(hi>lo&&L.hr[i-1]){s+=L.hr[i-1]*(hi-lo);w+=hi-lo}}
+  return w?Math.round(s/w):null;
+}
+const realClock=sec=>{const [h,m,x]=SL_RESULT.startClock;const t=new Date(2026,10,28,h,m,x);t.setSeconds(t.getSeconds()+sec);return `${String(t.getHours()).padStart(2,'0')}h${String(t.getMinutes()).padStart(2,'0')}`};
+const gapTxt=g=>`<span style="color:${g>60?'var(--orange-d)':g<-60?'var(--green)':'var(--muted)'};font-weight:600">${Math.abs(g)<60?'±0':(g>0?'+':'−')+fmtDur(Math.abs(g))}</span>`;
+function resultCard(plan,total){
+  const half=slActualAt(40.3,total),fin=SL_RESULT.elapsed,planFin=plan[plan.length-1].cum;
+  return `<div class="card" style="margin-bottom:16px;border-left:4px solid var(--orange)"><h2>Ta SaintéLyon<span class="r"><a href="https://www.strava.com/activities/${SL_RESULT.id}" target="_blank" rel="noopener">Strava</a></span></h2>
+    <div class="stats">
+      <div class="stat"><div class="l">Temps</div><div class="v num" style="color:var(--orange)">${fmtDur(fin,true)}</div></div>
+      <div class="stat"><div class="l">En mouvement</div><div class="v num">${fmtDur(SL_RESULT.moving,true)}</div></div>
+      <div class="stat"><div class="l">Distance · D+</div><div class="v num">${fmtKm(SL_RESULT.km,1)} km · ${fmtInt(SL_RESULT.dplus)} m</div></div>
+      <div class="stat"><div class="l">FC moy / max</div><div class="v num">${SL_RESULT.hr} / ${SL_RESULT.hrmax}</div></div>
+      <div class="stat"><div class="l">1re moitié · 2e moitié</div><div class="v num">${fmtDur(half)} · ${fmtDur(fin-half)}</div></div>
+      <div class="stat"><div class="l">Écart à ton plan</div><div class="v num">${gapTxt(fin-planFin)}</div></div>
+    </div>
+    <div class="small muted" style="margin-top:8px">Negative split de ${fmtDur(2*half-fin)} : 2e moitié plus rapide que la 1re. Départ de ta vague à 23h45. Le tableau compare chaque tronçon à ton plan actuel.</div></div>`;
+}
 /* Guide accompagnateurs SaintéLyon 2026 (PDF officiel du 18/11/2026, saintelyon.com/accompagnateurs) */
 const SL_CREW_LINKS = {
   guide:'https://cdn.prod.website-files.com/69431a153154265f304215bb/6afda386ca285f9eb9e2794d_ASTL26_GUIDEACCOMPAGNATEURS-STL.pdf',
@@ -1197,10 +1226,10 @@ function renderGpx(){
     const plan=slPlan(prof,g,S.slTarget);const key=slKey(S.cut);
     const rows=plan.map(r=>`<tr class="${r.custom?'custom':''}"><td class="num"><b>${fmtKm(r.from,1)}→${fmtKm(r.to,1)}</b><br>${terrain?terrainPill(r)+(r.rav?` <span class="muted">→ ${esc(r.rav.short+' '+r.rav.name)}</span>`:''):`<span class="muted">${esc(r.note)}</span>`}</td>
       <td class="r num">${fmtKm(r.km,1)}</td><td class="r num">+${fmtInt(r.up)}<br><span class="muted">-${fmtInt(r.down)}</span></td><td class="r num">${r.a0} → ${r.a1}</td>
-      <td class="r">${paceCell(key,r)}</td><td class="r num">${fmtDur(r.sec)}</td><td class="r num"><b>${fmtDur(r.cum)}</b><br><span class="muted">${r.clock}</span>${r.stopsBefore?`<br><span class="small muted">dont ${Math.round(r.stopsBefore/60)} min de pauses</span>`:''}</td><td class="small">${r.rav?ravCell(r):''}</td></tr>${terrain&&r.rav?ravRow(r):''}`).join('');
-    const rowsAll = terrain? `<tr class="ravrow"><td colspan="8"><div class="ravline"><span class="dot" style="background:${MARK_COLORS.end}"></span><b>Départ · Saint-Étienne</b><span>km 0</span><span>départ <b>23h30</b></span></div></td></tr>`+rows
-      +`<tr class="ravrow"><td colspan="8"><div class="ravline"><span class="dot" style="background:${MARK_COLORS.end}"></span><b>Arrivée · Lyon</b><span>km ${fmtKm(plan[plan.length-1].to,1)}</span><span>arrivée <b>${fmtDur(plan[plan.length-1].cum)}</b> · ${plan[plan.length-1].clock}</span></div></td></tr>` : rows;
-    head=`<div class="card"><h2>Stratégie de course<span class="r">${terrain?plan.length+' segments · ':''}temps cible ${fmtDur(S.slTarget)} · départ 23h30</span></h2>
+      <td class="r">${paceCell(key,r)}</td><td class="r num">${fmtDur(r.sec)}</td><td class="r num"><b>${fmtDur(r.cum)}</b><br><span class="muted">${r.clock}</span>${r.stopsBefore?`<br><span class="small muted">dont ${Math.round(r.stopsBefore/60)} min de pauses</span>`:''}</td>${realCell(r,plan)}<td class="small">${r.rav?ravCell(r):''}</td></tr>${terrain&&r.rav?ravRow(r):''}`).join('');
+    const rowsAll = terrain? `<tr class="ravrow"><td colspan="9"><div class="ravline"><span class="dot" style="background:${MARK_COLORS.end}"></span><b>Départ · Saint-Étienne</b><span>km 0</span><span>départ <b>23h30</b></span></div></td></tr>`+rows
+      +`<tr class="ravrow"><td colspan="9"><div class="ravline"><span class="dot" style="background:${MARK_COLORS.end}"></span><b>Arrivée · Lyon</b><span>km ${fmtKm(plan[plan.length-1].to,1)}</span><span>arrivée <b>${fmtDur(plan[plan.length-1].cum)}</b> · ${plan[plan.length-1].clock}</span></div></td></tr>` : rows;
+    head=resultCard(plan,plan[plan.length-1].to)+`<div class="card"><h2>Stratégie de course<span class="r">${terrain?plan.length+' segments · ':''}temps cible ${fmtDur(S.slTarget)} · départ 23h30</span></h2>
       <div class="row"><span class="small muted">9h30</span><input type="range" min="${570*60}" max="${780*60}" step="300" value="${S.slTarget}" id="slT" style="flex:1"><span class="small muted">13h00</span></div>
       <div class="grid g3" style="margin-top:12px;gap:10px">
         <div class="stat"><div class="l">Prédiction brief</div><div class="v">${R.prediction}</div></div>
@@ -1214,13 +1243,13 @@ function renderGpx(){
         ${S.countStops?SL_RAVITOS.map(r=>`<label class="stop small"><span>${r.short} ${esc(r.name.split(' ')[0]==='Saint-Genou'?'Saint-Genou':r.name)}</span><span class="row" style="gap:4px"><input type="number" min="0" max="60" step="1" class="inp num" id="stop-${r.short}" data-stop="${r.short}" value="${(S.stops||{})[r.short]??0}" style="width:64px"> min</span></label>`).join(''):''}
       </div>
       <div class="info" style="margin-top:12px">${S.countStops?'Le temps cible est l\'heure d\'arrivée, pauses comprises. Les heures du tableau sont les arrivées au ravito ; la pause s\'ajoute avant de repartir. ':''}Temps réparti par km-effort (km + D+/100 + D-/300) avec une fatigue qui croît jusqu'à +25 % en fin de course. Barrières officielles (saintelyon.com) : heure du dimanche, en sortie de ravito, éliminatoires. R3 Saint-Genou est un ravito liquide seulement (eau, eau pétillante, coca) : emporte ta nourriture de R2 à R4. Assistance personnelle interdite aux ravitos (sauf élites à Sainte-Catherine et Soucieu).</div>
-      <div class="tw" style="margin-top:12px"><table><thead><tr><th>Tronçon</th><th class="r">km</th><th class="r">D+ / D-</th><th class="r">Altitude</th><th class="r">Allure /km</th><th class="r">Temps</th><th class="r">Temps cumulé<br><span style="font-weight:500">pauses comprises</span></th><th>Ravito</th></tr></thead><tbody>${rowsAll}</tbody></table></div>
+      <div class="tw" style="margin-top:12px"><table><thead><tr><th>Tronçon</th><th class="r">km</th><th class="r">D+ / D-</th><th class="r">Altitude</th><th class="r">Allure /km</th><th class="r">Temps</th><th class="r">Temps cumulé<br><span style="font-weight:500">pauses comprises</span></th><th class="r">Réalisé<br><span style="font-weight:500">course réelle</span></th><th>Ravito</th></tr></thead><tbody>${rowsAll}</tbody></table></div>
     </div>`;
     const kp=slKeyPoints(prof,plan);
     head+=`<div class="card" style="margin-top:16px"><h2>Lieux clés et ravitos<span class="r">passages du plan · arrivée en ${fmtDur(plan[plan.length-1].cum)}</span></h2>
-      <div class="tw"><table><thead><tr><th class="r">km</th><th>Lieu</th><th class="r">Altitude</th><th class="r">Arrivée<br><span style="font-weight:500">temps · heure</span></th><th class="r">Pause</th><th class="r">Repart<br><span style="font-weight:500">temps · heure</span></th><th>Barrière</th></tr></thead><tbody>${kp.map(p=>`<tr>
+      <div class="tw"><table><thead><tr><th class="r">km</th><th>Lieu</th><th class="r">Altitude</th><th class="r">Arrivée<br><span style="font-weight:500">temps · heure</span></th><th class="r">Pause</th><th class="r">Repart<br><span style="font-weight:500">temps · heure</span></th><th class="r">Réel</th><th>Barrière</th></tr></thead><tbody>${kp.map(p=>`<tr>
         <td class="r num"><b>${fmtKm(p.km,1)}</b></td><td><span class="dot" style="background:${MARK_COLORS[p.kind]};margin-right:6px"></span><b>${esc(p.label)}</b>${p.kind==='rav'?' <span class="pill">Ravito</span>':''}</td>
-        <td class="r num">${p.alt} m</td><td class="r num"><b>${p.km?fmtDur(p.sec):'0'}</b> · ${p.clock}</td><td class="r num">${p.stop?Math.round(p.stop/60)+' min':''}</td><td class="r num">${p.stop?`<b>${fmtDur(p.sec+p.stop)}</b> · ${clockAt(p.sec+p.stop)}`:''}</td><td class="small">${p.rav&&p.rav.cutoff?esc(p.rav.cutoff):''}</td></tr>`).join('')}</tbody></table></div>
+        <td class="r num">${p.alt} m</td><td class="r num"><b>${p.km?fmtDur(p.sec):'0'}</b> · ${p.clock}</td><td class="r num">${p.stop?Math.round(p.stop/60)+' min':''}</td><td class="r num">${p.stop?`<b>${fmtDur(p.sec+p.stop)}</b> · ${clockAt(p.sec+p.stop)}`:''}</td><td class="r num">${p.km?(()=>{const a=slActualAt(p.km,plan[plan.length-1].to);return `<b>${fmtDur(a)}</b> · ${realClock(a)}<br>${gapTxt(a-p.sec)}`})():'23h45'}</td><td class="small">${p.rav&&p.rav.cutoff?esc(p.rav.cutoff):''}</td></tr>`).join('')}</tbody></table></div>
       <h3>Montées principales</h3>
       <div class="tw"><table><thead><tr><th>km</th><th class="r">D+</th><th class="r">Pente moy.</th><th>Juste avant</th></tr></thead><tbody>${SL_CLIMBS.map(c=>{const nxt=SL_POI.find(p=>p.km>=c.to-0.3);
         return `<tr><td class="num"><b>${fmtKm(c.from,1)} → ${fmtKm(c.to,1)}</b></td><td class="r num">+${c.gain} m</td><td class="r num">${String(c.pct).replace('.',',')} %</td><td class="small">${nxt?esc(nxt.label):''}</td></tr>`}).join('')}</tbody></table></div>
@@ -1387,6 +1416,10 @@ function crewCard(plan){
     </div></div>`;
 }
 /* Colonne Ravito : nom, arrivée, pause, départ, barrière */
+function realCell(r,plan){
+  const tot=plan[plan.length-1].to;const a=slActualAt(r.to,tot),b=slActualAt(r.from,tot);const sec=a-b;const hr=slActualHr(r.from,r.to,tot);
+  return `<td class="r num"><b>${fmtDur(a)}</b> · ${realClock(a)}<br><span class="small muted">${fmtPace(sec/r.km)}/km${hr?' · FC '+hr:''}</span><br><span class="small">écart ${gapTxt(a-r.cum)}</span></td>`;
+}
 function ravCell(r){
   return `<div class="ravcell"><b>${esc(r.rav.short+' · '+r.rav.name)}</b><span class="muted">${r.rav.kind==='liquide'?'liquide seulement':'solide + liquide'}</span>
     <span>arrivée <b class="num">${fmtDur(r.cum)}</b> · ${r.clock}</span>
@@ -1395,7 +1428,7 @@ function ravCell(r){
 }
 /* Ligne ravito insérée dans le tableau par dénivelé */
 function ravRow(r){
-  return `<tr class="ravrow"><td colspan="8"><div class="ravline"><span class="dot" style="background:${MARK_COLORS.rav}"></span><b>${esc(r.rav.short+' · '+r.rav.name)}</b><span>km ${fmtKm(r.to,1)}</span>
+  return `<tr class="ravrow"><td colspan="9"><div class="ravline"><span class="dot" style="background:${MARK_COLORS.rav}"></span><b>${esc(r.rav.short+' · '+r.rav.name)}</b><span>km ${fmtKm(r.to,1)}</span>
     <span>arrivée <b>${fmtDur(r.cum)}</b> · ${r.clock}</span>${r.stop?`<span>pause <b>${Math.round(r.stop/60)} min</b></span><span>repart <b>${fmtDur(r.cum+r.stop)}</b> · ${clockAt(r.cum+r.stop)}</span>`:''}${r.rav.cutoff?`<span class="muted">barrière ${esc(r.rav.cutoff)}</span>`:''}</div></td></tr>`;
 }
 function terrainPill(r){const c=r.type==='Montée'?'o':r.type==='Descente'?'':'g';
@@ -1579,6 +1612,7 @@ OBJECTIFS
 - UTBV 10/10/2026, Cublize : 42,53 km, 2173 D+/D-, alt 317-827, boucle. Prédiction 5h10-5h25. Nutrition : 4 gels (km 10, 17, 23, 28 caféiné) + flasque 500 ml isotonique, 50-60 g glucides/h, sodium 500-700 mg/h.
   Tronçons : ${UTBV_SECTIONS.map(s=>`${s.from}-${s.to} km +${s.up}/-${s.down} allure ${s.pace} : ${s.note}`).join(' | ')}
   Attention : ces allures totalisent ~5h49, au-dessus de la prédiction.
+- RÉSULTAT Sainté-Lyon (28-29/11/2026, terminée) : 80,44 km, 2513 D+, 9h43:29 (9h23:39 en mouvement), FC 144/170, départ de sa vague 23h45, negative split ${fmtDur(slActualAt(40.3))} puis ${fmtDur(SL_RESULT.elapsed-slActualAt(40.3))}. Passages réels : ${SL_RAVITOS.map(r=>r.short+' '+fmtDur(slActualAt(r.km))).join(', ')}, arrivée 9h43. Estimation du coach avant course : 9h20.
 - Sainté-Lyon 28/11/2026, départ 23h30 Saint-Étienne : 80,65 km, 2209 D+, 2537 D- (trace officielle), alt 164-926 m, nocturne, mixte sentier/bitume. Ravitos : ${SL_RAVITOS.map(r=>r.short+' '+r.name+' km '+r.km+' ('+r.kind+(r.cutoff?', barrière '+r.cutoff+' dimanche en sortie':'')+')').join(', ')}. Règlement 2026 : assistance personnelle interdite aux ravitos (élites seulement à Sainte-Catherine et Soucieu), accompagnement interdit hors zones spectateurs, bâtons interdits, semi-autosuffisance. R3 Saint-Genou est liquide seulement (eau, eau pétillante, coca). Guide accompagnateurs : accessibles = départ Saint-Étienne, R1 Saint-Christo (par le nord, D3 puis D6), R4 Soucieu (D25 depuis le rond-point de Thurins, zone de confort supporters), R5 Chaponost (D50, parking grand public), arrivée ; interdits en véhicule = R2 Sainte-Catherine et R3 Saint-Genou. Suivi live sur LiveTrail. Matériel obligatoire : sac ou ceinture, téléphone (LiveTrail recommandé), gobelet 15 cl, 1 L d'eau, frontale + piles, couverture de survie, sifflet, bande élastique, réserve alimentaire, veste imperméable, pièce d'identité ; kit grand froid possible. Prédiction 10h30-12h00. Premier ultra. Nutrition : 500-700 g glucides, gels + isotonique 5 premières heures puis solide tiède (soupe, riz, fromage, coca), bouillons chauds.
 
 NUTRITION QUOTIDIENNE : 2800-3200 kcal en charge, 2400-2600 en affûtage. 55/25/20. Glucides 5-7 g/kg, protéines 1,6-1,8 g/kg. Post-SL 1,2 g/kg glucides + 0,3 g/kg protéines en 30 min. J-3 : 8-10 g/kg glucides, moins de fibres, 2-3 L eau salée.
