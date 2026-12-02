@@ -295,18 +295,19 @@ const TYPES = {
   RECUP:{label:'Récup',color:'#93c5fd',desc:'Récupération'},
   REPOS:{label:'Repos',color:'#9ca3af',desc:'Repos complet'},
   COURSE:{label:'Course',color:'#FC4C02',desc:'Compétition'},
-  CROSS:{label:'Cross',color:'#0d9488',desc:'Cross-training'}
+  CROSS:{label:'Cross',color:'#0d9488',desc:'Cross-training'},
+  RENFO:{label:'Renfo',color:'#7c3aed',desc:'Renforcement musculaire'}
 };
 const TYPE_DEF = {
   EF:{bpm:'129-155',pace:'5:39-6:30'}, SL:{bpm:'135-160',pace:'6:30-7:45 trail'},
   FRAC:{bpm:'176-190',pace:'4:05-4:22'}, COTES:{bpm:'165-185',pace:'effort côte'},
   TEMPO:{bpm:'155-170',pace:'4:52-5:10'}, RECUP:{bpm:'< 135',pace:'6:15-6:45'},
-  REPOS:{bpm:'—',pace:'—'}, CROSS:{bpm:'Z1-Z2',pace:'vélo 45 min'}, COURSE:{bpm:'—',pace:'—'}
+  REPOS:{bpm:'—',pace:'—'}, CROSS:{bpm:'Z1-Z2',pace:'vélo 45 min'}, COURSE:{bpm:'—',pace:'—'}, RENFO:{bpm:'—',pace:'salle 45-60 min'}
 };
 
 /* Courses de référence et objectifs */
 const RACES = {
-  monteynard:{name:'Trail des Passerelles de Monteynard',short:'Monteynard',date:'2026-08-16',km:39,dplus:2122,time:'5h46',moving_s:20760,hr:153,hrmax:175,pace:'8:55',shoe:'Brooks Caldera 8',strava:'19279586386',
+  monteynard:{name:'Trail des Passerelles de Monteynard',short:'Monteynard',date:'2026-07-12',km:39,dplus:2122,time:'5h46',moving_s:20760,hr:153,hrmax:175,pace:'8:55',shoe:'Brooks Caldera 8',strava:'19279586386',
     analysis:'Pacing excellent. Départ prudent. Aucune explosion musculaire contrairement à Paladru. Nouvelle référence de niveau.'},
   paladru:{name:'Trail de Paladru',short:'Paladru',km:55,dplus:2000,time:'7h20',moving_s:26400,
     analysis:'Départ trop ambitieux. Explosion musculaire au km 30. Leçon : ne plus partir trop vite.'},
@@ -319,8 +320,19 @@ const RACES = {
   utbv:{name:'Ultra Trail du Beaujolais Vert',short:'UTBV',date:'2026-10-10',km:42.53,dplus:2173,dminus:2173,altmin:317,altmax:827,loc:'Cublize, Beaujolais',
     prediction:'5h10 — 5h25', nutrition:'4 gels (km 10, 17, 23, 28 caféiné) + flasque 500 ml isotonique'},
   saintelyon:{name:'Sainté-Lyon',short:'Sainté-Lyon',date:'2026-11-28',start:'23h30',time:'9h43:29',km:80.65,dplus:2209,dminus:2537,altmin:164,altmax:926,loc:'Saint-Étienne → Lyon',prediction:'10h30 — 12h00',
-    notes:'Premier ultra nocturne. Terrain mixte sentier/bitume. Gestion du froid et de la fatigue nocturne.'}
+    notes:'Premier ultra nocturne. Terrain mixte sentier/bitume. Gestion du froid et de la fatigue nocturne.',
+    analysis:'Premier ultra bouclé en 9h43:29, FC 144. Negative split : 5h05 puis 4h38. Départ un peu lent, très belle fin de course.'},
+  cabornis:{name:'Trail des Cabornis · Le Canut',short:'Cabornis',date:'2027-03-07',start:'10h00',km:23,dplus:900,loc:'Chasselay, Monts d\'Or',prediction:'2h30 — 2h40',goal:'2h15 = 3h20 au Mathusalem',
+    notes:'Nouveau parcours 2027 : 23 km et environ 900 m D+ (site officiel). GPX publié la veille. Bâtons interdits. Un ravito à mi-parcours, EcoCup. Singles techniques, carrières, tunnels, escaliers, beaucoup de relances. Passages : Carrière du Mont Py km 3,2 (290 D+), Poleymieux vieille église km 4,8 (310), Giverdi km 12,2 (575), Mont Thou km 14,5 (690), Poleymieux église km 17,4 (750).'},
+  mathusalem:{name:'Odyssée Beaujolaise · Mathusalem',short:'Mathusalem',date:'2027-04-11',km:33.45,dplus:1322,dminus:1322,altmin:266,altmax:802,loc:'Fleurie, Beaujolais',prediction:'3h35 — 3h45',goal:'3h20',
+    notes:'Trace officielle Trace de Trail 352450 : 33,45 km, 1322 m D+/D-, boucle depuis Fleurie. Longue montée roulante km 3-12 à 5 %, grande descente km 14-19 à 7 %, mur km 24,6-26,6 à 12 %, dernière bosse km 29-30,5.'},
+  mmb:{name:'Marathon du Mont-Blanc · 42 km',short:'MMB 42 km',date:'2027-06-27',km:42,dplus:2540,loc:'Chamonix',prediction:'5h40 — 6h00',goal:'5h00',
+    notes:'Objectif principal de la saison. 42 km, environ 2540 m D+ (site officiel). Montagne, altitude, sentiers techniques. Profil à importer en GPX.'}
 };
+const MATH_GPX = {file:'Mathusalem 33 km · trace officielle Trace de Trail 352450',up:1322,down:1322,pts:[[0.0,277],[0.2,289],[0.4,300],[0.6,295],[0.8,304],[1.0,314],[1.2,331],[1.4,362],[1.6,379],[1.8,399],[2.0,420],[2.2,417],[2.4,411],[2.6,390],[2.8,372],[3.0,355],[3.2,352],[3.4,369],[3.6,365],[3.8,379],[4.0,392],[4.2,398],[4.4,409],[4.6,409],[4.8,410],[5.0,402],[5.2,424],[5.4,431],[5.6,450],[5.8,464],[6.0,478],[6.2,489],[6.4,501],[6.6,515],[6.8,525],[7.0,537],[7.2,555],[7.4,548],[7.6,543],[7.8,549],[8.0,551],[8.2,538],[8.4,538],[8.6,575],[8.8,610],[9.0,646],[9.2,678],[9.4,683],[9.6,686],[9.8,686],[10.0,691],[10.2,717],[10.4,741],[10.6,750],[10.8,767],[11.0,788],[11.2,789],[11.4,787],[11.6,785],[11.8,785],[12.0,787],[12.2,797],[12.4,795],[12.6,780],[12.8,766],[13.0,769],[13.2,769],[13.4,768],[13.6,773],[13.8,785],[14.0,797],[14.2,799],[14.4,782],[14.6,760],[14.8,730],[15.0,700],[15.2,681],[15.4,670],[15.6,646],[15.8,644],[16.0,641],[16.2,636],[16.4,640],[16.6,647],[16.8,634],[17.0,631],[17.2,619],[17.4,619],[17.6,605],[17.8,586],[18.0,562],[18.2,523],[18.4,508],[18.6,487],[18.8,483],[19.0,476],[19.2,440],[19.4,427],[19.6,435],[19.8,458],[20.0,466],[20.2,456],[20.4,449],[20.6,432],[20.8,409],[21.0,387],[21.2,369],[21.4,353],[21.6,337],[21.8,336],[22.0,349],[22.2,366],[22.4,366],[22.6,353],[22.8,343],[23.0,342],[23.2,332],[23.4,327],[23.6,327],[23.8,317],[24.0,306],[24.2,291],[24.4,279],[24.6,267],[24.8,287],[25.0,311],[25.2,336],[25.4,366],[25.6,400],[25.8,435],[26.0,455],[26.2,473],[26.4,494],[26.6,500],[26.8,489],[27.0,495],[27.2,488],[27.4,456],[27.6,451],[27.8,431],[28.0,420],[28.2,398],[28.4,385],[28.6,348],[28.8,332],[29.0,323],[29.2,312],[29.4,326],[29.6,350],[29.8,367],[30.0,364],[30.2,381],[30.4,412],[30.6,413],[30.8,394],[31.0,377],[31.2,361],[31.4,339],[31.6,340],[31.8,325],[32.0,329],[32.2,328],[32.4,343],[32.6,327],[32.8,306],[33.0,299],[33.2,293],[33.4,278],[33.45,277]]};
+/* Montées clés Mathusalem, calculées sur la trace officielle */
+const MATH_CLIMBS = [{from:0,to:2.1,gain:146,pct:7},{from:3.1,to:12.3,gain:453,pct:4.9},{from:24.6,to:26.6,gain:234,pct:11.7},{from:29.2,to:30.5,gain:110,pct:8.6}];
+const GOALS = ['utbv','saintelyon','cabornis','mathusalem','mmb'];
 
 const UTBV_SECTIONS = [
   {from:0,to:5,up:203,down:89,note:'Mise en route. FC < 150.',pace:'7:30',fc:'< 150'},
@@ -550,7 +562,65 @@ const WEEKS = [
     {type:'RECUP',title:'Dernier footing',km:4,dplus:30,note:'20 min très souple'},
     {type:'REPOS',title:'Repos',km:0,dplus:0,note:'Sieste. Sac, frontale, couches chaudes.'},
     {type:'COURSE',title:'Sainté-Lyon 80 km',km:80,dplus:2200,bpm:'< 155',pace:'7:30-9:00',note:'Départ 23h30. Partir lentement, manger tôt.'},
-    {type:'REPOS',title:'Repos',km:0,dplus:0,note:''}]}
+    {type:'REPOS',title:'Repos',km:0,dplus:0,note:''}]},
+  /* Saison 2027. Numéros continus : S54 = semaine 1 de 2027. Bloc C = hiver, bloc D = printemps. */
+  {w:49,phase:'Récup',block:'C',km:20,d:200,tpl:'recup'},
+  {w:50,phase:'Reprise',block:'C',km:32,d:500,tpl:'hiver1'},
+  {w:51,phase:'Force + VO2',block:'C',km:40,d:700,tpl:'hiver1',int:0},
+  {w:52,phase:'Force + VO2',block:'C',km:42,d:800,tpl:'hiver1',int:1},
+  {w:53,phase:'Décharge',block:'C',km:34,d:600,tpl:'hiver1',int:3},
+  {w:54,phase:'Force + VO2',block:'C',km:46,d:900,tpl:'hiver1',int:2},
+  {w:55,phase:'Force + VO2',block:'C',km:50,d:1000,tpl:'hiver1',int:1},
+  {w:56,phase:'Décharge',block:'C',km:40,d:700,tpl:'hiver1',int:3},
+  {w:57,phase:'Montée + descente',block:'C',km:50,d:1200,tpl:'hiver2',int:0},
+  {w:58,phase:'Montée + descente',block:'C',km:55,d:1400,tpl:'hiver2',int:1},
+  {w:59,phase:'Montée + descente',block:'C',km:60,d:1600,tpl:'hiver2',int:2},
+  {w:60,phase:'Pic',block:'C',km:64,d:1800,tpl:'hiver2',int:1},
+  {w:61,phase:'Pré-course',block:'C',km:48,d:1200,tpl:'hiver2',int:0},
+  {w:62,phase:'Course',block:'C',detail:[
+    {type:'EF',title:'EF souple',km:8,dplus:150,note:'Récup du week-end'},
+    {type:'FRAC',title:'Rappel VO2 5 x 2 min',km:9,dplus:100,pace:'3:55-4:05',note:'Récup 2 min. Court et vif.'},
+    {type:'RENFO',title:'Renfo léger',km:0,dplus:0,note:'Gainage + mobilité, 20 min. Pas de charges.'},
+    {type:'EF',title:'EF vallonnée',km:8,dplus:200,note:'Quelques descentes rapides, sans forcer'},
+    {type:'REPOS',title:'Repos',km:0,dplus:0,note:'Préparer sac, EcoCup, PPS validé'},
+    {type:'RECUP',title:'Activation',km:5,dplus:50,note:'20 min + 4 lignes droites. Retrait dossard 13h-17h à Chasselay.'},
+    {type:'COURSE',title:'Cabornis 23 km',km:23,dplus:900,bpm:'165-180',pace:'effort',note:'Départ 10h Chasselay. Sans bâtons. Course test : partir vite mais contrôlé, attaquer les descentes.'}]},
+  {w:63,phase:'Récup',block:'D',km:30,d:500,tpl:'recup'},
+  {w:64,phase:'Spécifique',block:'D',km:58,d:1500,tpl:'spec',int:0},
+  {w:65,phase:'Pic',block:'D',km:65,d:1700,tpl:'spec',int:2},
+  {w:66,phase:'Affûtage',block:'D',km:46,d:1000,tpl:'spec',int:1},
+  {w:67,phase:'Course',block:'D',detail:[
+    {type:'EF',title:'EF souple',km:8,dplus:100,note:'Tranquille'},
+    {type:'TEMPO',title:'Réactivation 3 x 5 min en côte',km:9,dplus:200,pace:'allure course',note:'Pente 5 %, allure Mathusalem. Récup 2 min.'},
+    {type:'RENFO',title:'Renfo léger',km:0,dplus:0,note:'Gainage + mobilité, 20 min.'},
+    {type:'EF',title:'EF court',km:7,dplus:150,note:'4 lignes droites'},
+    {type:'REPOS',title:'Repos',km:0,dplus:0,note:'Charge glucidique dès jeudi soir'},
+    {type:'RECUP',title:'Activation',km:5,dplus:50,note:'20 min très souple. Sac prêt.'},
+    {type:'COURSE',title:'Mathusalem 33 km',km:33.5,dplus:1322,bpm:'160-178',pace:'objectif 3h20-3h40',note:'Fleurie. Courir toute la montée km 3-12, lâcher la descente km 14-19, marche active sur le mur km 25.'}]},
+  {w:68,phase:'Récup',block:'D',km:30,d:500,tpl:'recup'},
+  {w:69,phase:'Montagne',block:'D',km:55,d:1800,tpl:'mont',int:0},
+  {w:70,phase:'Montagne',block:'D',km:62,d:2200,tpl:'mont',int:1},
+  {w:71,phase:'Montagne',block:'D',km:68,d:2600,tpl:'mont',int:2},
+  {w:72,phase:'Décharge',block:'D',km:50,d:1600,tpl:'mont',int:1},
+  {w:73,phase:'Montagne',block:'D',km:72,d:2800,tpl:'mont',int:0},
+  {w:74,phase:'Montagne',block:'D',km:76,d:3100,tpl:'mont',int:2},
+  {w:75,phase:'Pic',block:'D',km:80,d:3400,tpl:'mont',int:1},
+  {w:76,phase:'Pic',block:'D',km:68,d:2800,tpl:'mont',int:0},
+  {w:77,phase:'Affûtage',block:'D',km:45,d:1500,tpl:'mont',int:2},
+  {w:78,phase:'Course',block:'D',detail:[
+    {type:'EF',title:'EF souple',km:7,dplus:100,note:'Tranquille'},
+    {type:'TEMPO',title:'Réactivation 3 x 4 min en côte',km:7,dplus:200,pace:'allure course',note:'Récup 2 min. Rien de plus.'},
+    {type:'REPOS',title:'Repos',km:0,dplus:0,note:'Charge glucidique dès mercredi'},
+    {type:'RECUP',title:'Footing',km:5,dplus:50,note:'20 min très souple'},
+    {type:'REPOS',title:'Repos',km:0,dplus:0,note:'Retrait dossard. Sac et matériel obligatoire.'},
+    {type:'RECUP',title:'Activation',km:4,dplus:50,note:'15 min + 3 lignes droites'},
+    {type:'COURSE',title:'Marathon du Mont-Blanc 42 km',km:42,dplus:2540,bpm:'< 170',pace:'objectif 5h00-6h00',note:'Chamonix. Départ prudent, marche active dans les pentes raides, manger dès la 1re heure.'}]}
+];
+const BLOCK_COLORS = {A:'#FC4C02',B:'#2563eb',C:'#7c3aed',D:'#0d9488'};
+const BLOCK_NAMES = {A:'Bloc A · UTBV',B:'Bloc B · Sainté-Lyon',C:'Hiver · force et VO2',D:'Printemps · Mathusalem et MMB'};
+const SEASONS = [
+  {id:'2026',label:'Saison 2026 · UTBV et Sainté-Lyon',from:35,to:48,months:[[2026,7],[2026,8],[2026,9],[2026,10]]},
+  {id:'2027',label:'Saison 2027 · Cabornis, Mathusalem, MMB',from:49,to:78,months:[[2026,11],[2027,0],[2027,1],[2027,2],[2027,3],[2027,4],[2027,5]]}
 ];
 
 const COACH_WORDS = {
@@ -567,7 +637,37 @@ const COACH_WORDS = {
   45:'Gros bloc : samedi long + dimanche moyen pour courir sur fatigue. Bitume inclus : la Sainté-Lyon en a beaucoup.',
   46:'Pic Sainté-Lyon : dernière très longue sortie de nuit. Après, on ne construit plus, on assimile.',
   47:'Affûtage : volume -35 %, quelques accélérations courtes. Logistique de nuit prête : frontale, piles, veste, gants.',
-  48:'Sainté-Lyon. Départ 23h30. Partir lentement, manger dès la 1re heure, rester au chaud aux ravitos, passer au solide après 5 h.'
+  48:'Sainté-Lyon. Départ 23h30. Partir lentement, manger dès la 1re heure, rester au chaud aux ravitos, passer au solide après 5 h.',
+  49:'Sainté-Lyon bouclée en 9h43:29. Semaine de récup : vélo souple, sommeil, protéines. On ne recourt que si les jambes sont légères.',
+  50:'Reprise douce. Premières séances de renfo à charges modérées pour apprendre les mouvements. Fartlek sans montre.',
+  51:'Début du bloc force + VO2. Renfo lourd le lundi, VO2 le mardi. Volume modeste : la qualité prime.',
+  52:'Semaine de Noël. On garde le renfo et la VO2, le reste est flexible. Si tu sautes une séance, saute l\'EF, pas la qualité.',
+  53:'Décharge des fêtes. Volume -20 %, une séance de 30/30 pour garder le rythme.',
+  54:'On recharge. Charges en hausse au renfo, 4 séries de 6. VO2 en 5 x 4 min.',
+  55:'Plus grosse semaine du bloc force. Surveille les courbatures : le renfo lourd et la VO2 ne doivent pas tomber le même jour.',
+  56:'Décharge. Fin du bloc force + VO2. Fais un test : 3 km à fond sur plat ou une côte chronométrée de référence.',
+  57:'Bloc montée + descente. Côtes au seuil le mardi, descentes rapides le jeudi. Le D+ remonte doucement.',
+  58:'On allonge les côtes : 5 x 5 min. La sortie longue passe à 1000 m D+ et plus.',
+  59:'Grosse semaine de D+. Descentes : pas courts, regard loin, relâcher les épaules. C\'est là que tu gagnes le plus de temps.',
+  60:'Pic hivernal avant Cabornis. Sortie longue dans les Monts d\'Or pour reconnaître le terrain : escaliers, carrières, Mont Thou.',
+  61:'Semaine allégée. Garde une séance de côtes courte et vive. Valide ton PPS avant le retrait des dossards.',
+  62:'Cabornis dimanche, départ 10h. Course test sans bâtons : 2h15 voudrait dire 3h20 possible au Mathusalem. Attaque les descentes.',
+  63:'Récup post-Cabornis. 2-3 jours faciles, puis on analyse le résultat pour caler l\'objectif du Mathusalem.',
+  64:'Bloc spécifique Mathusalem. Seuil en côte à 5 % : c\'est le profil des km 3 à 12. La sortie longue reproduit la course.',
+  65:'Pic avant Mathusalem. Sortie longue avec la dernière heure à allure course. Teste la nutrition de course.',
+  66:'Affûtage. Volume -30 %, une VO2 courte. Sommeil et glucides.',
+  67:'Mathusalem dimanche. Courir toute la montée roulante, lâcher la grande descente, marche active sur le mur du km 25.',
+  68:'Récup post-Mathusalem. Puis cap sur le Marathon du Mont-Blanc : 11 semaines.',
+  69:'Bloc montagne. Le D+ hebdo grimpe vers 2000 m et plus. Introduis les bâtons sur les longues montées.',
+  70:'Montées longues au seuil bas. Cherche des sorties avec 800 m et plus d\'un seul tenant.',
+  71:'Grosse semaine. Week-end en montagne si possible : la durée d\'effort compte plus que les km.',
+  72:'Décharge. Garde une séance de côtes. Bilan des chaussures et du matériel MMB.',
+  73:'Reprise du bloc montagne. Sortie longue avec 1500 m D+ et une vraie descente technique.',
+  74:'Très grosse semaine. Enchaînement samedi long + dimanche moyen pour courir sur fatigue comme à la fin du MMB.',
+  75:'Pic de la saison. Idéalement une reconnaissance en altitude à Chamonix. Nutrition et matériel validés.',
+  76:'Dernier gros bloc, volume déjà en baisse. Après ce week-end, on ne construit plus.',
+  77:'Affûtage. Volume -35 %, garde un peu d\'intensité courte. Sommeil, hydratation, glucides.',
+  78:'Marathon du Mont-Blanc dimanche. Départ prudent, marche active dans le raide, mange dès la 1re heure. Profite du décor.'
 };
 </script>
 
@@ -587,6 +687,10 @@ const addDays = (d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const today0 = ()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
 const daysBetween = (a,b)=>Math.round((b-a)/864e5);
 function weekStart(w){const j4=new Date(2026,0,4);const mon1=addDays(j4,-((j4.getDay()+6)%7));return addDays(mon1,(w-1)*7)}
+/* Numéro de semaine continu depuis la semaine 1 de 2026 : S54 = semaine 1 de 2027 */
+function contWeek(d){return Math.floor(daysBetween(weekStart(1),new Date(d.getFullYear(),d.getMonth(),d.getDate()))/7)+1}
+const wl = w=>w>53?w-53:w;
+const seasonOf = w=>SEASONS.find(x=>w>=x.from&&w<=x.to)||SEASONS[SEASONS.length-1];
 function isoWeek(d){const t=new Date(d.getFullYear(),d.getMonth(),d.getDate());t.setDate(t.getDate()+3-((t.getDay()+6)%7));const w1=new Date(t.getFullYear(),0,4);return 1+Math.round(((t-w1)/864e5-3+((w1.getDay()+6)%7))/7)}
 const fmtKm = (k,dp=1)=>(Math.round(k*10**dp)/10**dp).toLocaleString('fr-FR',{minimumFractionDigits:0,maximumFractionDigits:dp});
 const fmtInt = n=>Math.round(n).toLocaleString('fr-FR');
@@ -647,19 +751,19 @@ function hideTip(){tipEl.style.opacity=0}
    ÉTAT
    ========================================================= */
 const S = {
-  tab:'dash', planWeek:null, editMode:false, raceId:'saintelyon', utbvTarget:325*60, slTarget:660*60, paces:{}, paceKm:{}, slPlans:[], cut:'rav', stops:{R1:2,R2:4,R3:5,R4:4,R5:2}, countStops:true,
+  tab:'dash', planWeek:null, editMode:false, raceId:'saintelyon', utbvTarget:325*60, slTarget:660*60, paces:{}, paceKm:{}, slPlans:[], cut:'rav', stops:{R1:2,R2:4,R3:5,R4:4,R5:2}, countStops:true, targets:{}, calSeason:null,
   edits:{}, uploads:{}, activities:null, shoesKm:{}, shoesExtra:[], syncedAt:null, syncSource:'snapshot',
   chat:[], chatBusy:false, strava:{status:'off',msg:''}
 };
 const STORE_KEY='coachtrail:v1';
 async function loadState(){
   const d = await store.get(STORE_KEY);
-  if(d){Object.assign(S,{edits:d.edits||{},uploads:d.uploads||{},activities:d.activities||null,shoesKm:d.shoesKm||{},shoesExtra:d.shoesExtra||[],syncedAt:d.syncedAt||null,syncSource:d.syncSource||'snapshot',utbvTarget:d.utbvTarget||S.utbvTarget,slTarget:d.slTarget||S.slTarget,paces:d.paces||{},paceKm:d.paceKm||{},slPlans:d.slPlans||[],cut:d.cut||'rav',stops:d.stops||S.stops,countStops:d.countStops!==false,chat:d.chat||[]})}
+  if(d){Object.assign(S,{edits:d.edits||{},uploads:d.uploads||{},activities:d.activities||null,shoesKm:d.shoesKm||{},shoesExtra:d.shoesExtra||[],syncedAt:d.syncedAt||null,syncSource:d.syncSource||'snapshot',utbvTarget:d.utbvTarget||S.utbvTarget,slTarget:d.slTarget||S.slTarget,paces:d.paces||{},paceKm:d.paceKm||{},slPlans:d.slPlans||[],cut:d.cut||'rav',stops:d.stops||S.stops,countStops:d.countStops!==false,targets:d.targets||{},chat:d.chat||[]})}
 }
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{
   let chat=S.chat.slice(-40);
-  const pack=()=>({edits:S.edits,uploads:S.uploads,activities:S.activities,shoesKm:S.shoesKm,shoesExtra:S.shoesExtra,syncedAt:S.syncedAt,syncSource:S.syncSource,utbvTarget:S.utbvTarget,slTarget:S.slTarget,paces:S.paces,paceKm:S.paceKm,slPlans:S.slPlans,cut:S.cut,stops:S.stops,countStops:S.countStops,chat});
+  const pack=()=>({edits:S.edits,uploads:S.uploads,activities:S.activities,shoesKm:S.shoesKm,shoesExtra:S.shoesExtra,syncedAt:S.syncedAt,syncSource:S.syncSource,utbvTarget:S.utbvTarget,slTarget:S.slTarget,paces:S.paces,paceKm:S.paceKm,slPlans:S.slPlans,cut:S.cut,stops:S.stops,countStops:S.countStops,targets:S.targets,chat});
   /* limite 256 Ko par document : on raccourcit le chat si besoin */
   while(chat.length&&JSON.stringify(pack()).length>230000)chat=chat.slice(2);
   store.set(STORE_KEY,pack());
@@ -683,7 +787,47 @@ const INT_CYCLE = {
   COTES:{type:'COTES',title:'Côtes 10 x 1 min',note:'Récup descente trottinée. Gainage après.'},
   TEMPO:{type:'TEMPO',title:'Tempo 3 x 10 min AS21',note:'Récup 3 min. Allure semi, pas plus.'}
 };
+const TPL_INT = {
+  hiver1:[{type:'FRAC',title:'VO2 6 x 3 min',note:'Échauffement 20 min. Récup 2 min trot. Allure 3:55-4:05, FC 182-190.'},
+    {type:'FRAC',title:'VO2 10 x 1 min en côte',note:'Pente 6-8 %. Récup descente trottinée. Très dynamique.'},
+    {type:'FRAC',title:'VO2 5 x 4 min',note:'Récup 2:30. Allure 4:00-4:10, FC 180-188.'},
+    {type:'FRAC',title:'VO2 2 x 10 x 30/30',note:'30 s vite vers 3:40, 30 s trot. 3 min entre les séries.'}],
+  hiver2:[{type:'COTES',title:'Côtes 6 x 3 min',note:'Pente 8-12 %. Effort Z4, récup descente. Foulée courte, bras actifs.'},
+    {type:'COTES',title:'Côtes 5 x 5 min',note:'Pente 6-10 %, effort seuil FC 176-185. Récup descente.'},
+    {type:'COTES',title:'Côtes 10 x 1 min raide + 4 x 3 min',note:'1 min sur 15 % puis 3 min sur 8 %. Marche active rapide au-delà de 15 %.'}],
+  spec:[{type:'TEMPO',title:'Seuil en côte 3 x 10 min',note:'Pente 5 % comme les km 3-12 du Mathusalem. FC 172-182. Récup 3 min.'},
+    {type:'FRAC',title:'VO2 5 x 4 min',note:'Récup 2:30. Maintien de la VO2.'},
+    {type:'TEMPO',title:'Seuil 2 x 15 min vallonné',note:'Allure semi sur terrain vallonné. Récup 4 min.'}],
+  mont:[{type:'COTES',title:'Côtes longues 4 x 8 min',note:'Pente 10-15 %. Course et marche rapide alternées. FC 170-182.'},
+    {type:'COTES',title:'Montée continue 40 min',note:'Seuil bas, FC 165-175. Bâtons pour t\'habituer.'},
+    {type:'FRAC',title:'VO2 en côte 6 x 3 min',note:'Pente 8-10 %. Récup descente trottinée.'}]
+};
+function seasonTpl(wk){
+  const L=TPL_INT[wk.tpl];const I=L[(wk.int!=null?wk.int:wk.w)%L.length];
+  const taper=wk.phase==='Affûtage'||wk.phase==='Pré-course', easy=wk.phase==='Reprise';
+  const R0={hiver1:['Renfo force','Squat ou presse, fentes bulgares, soulevé de terre roumain, mollets. 4 x 6 lourd, récup 2 min. Gainage 10 min.'],
+    hiver2:['Renfo force + excentrique','Même circuit en 3 x 6. Ajoute step-down lent sur 3 s et squat excentrique. Gainage.'],
+    spec:['Renfo maintien','2 x 6 lourd + step-down excentrique. 35 min.'],
+    mont:['Renfo maintien','2 x 6 lourd, step-up lesté, mollets. 35 min.']}[wk.tpl];
+  const thu = wk.tpl==='hiver1'? {type:'EF',title:'EF + pliométrie',note:'Gammes, 6 lignes droites, puis 15 min de sauts, bonds et corde à sauter.'}
+    : wk.tpl==='mont'? {type:'EF',title:'Descente technique',note:'Boucle avec 2-3 longues descentes. Pas rapides, regard loin. Remonter en marchant.'}
+    : {type:'EF',title:'Descentes rapides',note:'4 à 6 descentes de 2-3 min à vitesse course. Pas courts, bras larges. Remonter en trottinant.'};
+  const sl = {hiver1:['Sortie longue vallonnée','Allure EF, FC < 155. Un gel toutes les 40 min.'],
+    hiver2:['Sortie longue D+','Monts d\'Or ou Beaujolais. Marche active au-delà de 15 %, descentes relâchées.'],
+    spec:['Sortie longue spécifique','Terrain type Mathusalem. Dernière heure à allure course. Test nutrition.'],
+    mont:['Sortie montagne','Longue montée et longue descente. Bâtons. Nutrition MMB : 60 g de glucides par heure.']}[wk.tpl];
+  const sun = wk.tpl==='mont'? {type:'EF',title:'Enchaînement D+',note:'Sortie moyenne sur fatigue, montées en marche active.'} : {type:'EF',title:'EF vallonnée',note:'Très souple. Récup active.'};
+  return [
+    {type:'RENFO',title:taper?'Renfo léger':easy?'Renfo reprise':R0[0],f:0,fd:0,note:taper?'Circuit court, charges légères, 25 min.':easy?'Charges modérées, 3 x 10. Apprendre les mouvements.':R0[1]},
+    easy?{type:'EF',title:'Fartlek 8 x 1 min',f:.22,fd:.1,note:'Accélérations libres, sans montre. Réveil des jambes.'}:{...I,f:.22,fd:.1},
+    {type:'EF',title:'EF souple',f:.18,fd:.15,note:'Allure conversation, FC < 150'},
+    {...thu,f:.15,fd:.15},
+    {type:'REPOS',title:'Repos',f:0,fd:0,note:''},
+    {type:'SL',title:sl[0],f:.32,fd:.45,note:sl[1]},
+    {...sun,f:.13,fd:.15}];
+}
 function template(wk){
+  if(TPL_INT[wk.tpl]) return seasonTpl(wk);
   if(wk.tpl==='recup') return [
     {type:'REPOS',title:'Repos',f:0,fd:0,note:'Récup post-course'},
     {type:'RECUP',title:'Footing sans montre',f:.2,fd:.15,note:'Si les quadriceps le permettent'},
@@ -739,7 +883,8 @@ function getWeek(w){
     const ak = ov.ak!=null ? ov.ak : sk;
     const ad = ov.ad!=null ? ov.ad : sd;
     const past = date < t0;
-    const done = ov.done!=null ? ov.done : (ak>0 || (past && p.type==='REPOS'));
+    const gym = acts.some(a=>isGym(a.type));
+    const done = ov.done!=null ? ov.done : (ak>0 || (past && p.type==='REPOS') || (p.type==='RENFO'&&gym));
     return {...p,i,date,ds,acts,ak,ad,done,past,isToday:+date===+t0,manual:ov.ak!=null||ov.ad!=null};
   });
   const pk = sessions.reduce((s,x)=>s+(+x.km||0),0), pdp = sessions.reduce((s,x)=>s+(+x.dplus||0),0);
@@ -750,8 +895,10 @@ function getWeek(w){
   const status = t0>end ? 'past' : t0<start ? 'future' : 'current';
   return {...wk,start,end,sessions,pk,pd:pdp,rk,rd,foot,ride,status,edited:!!ed};
 }
-function sessionOn(date){const w=isoWeek(date);if(w<35||w>48)return null;return getWeek(w).sessions[(date.getDay()+6)%7]}
-function currentWeekNum(){const w=isoWeek(today0());return Math.min(48,Math.max(35,w))}
+const isGym = t=>/Weight|Workout|Crossfit|Pilates|Yoga|Renfo/i.test(t||'');
+const W_MIN=WEEKS[0].w, W_MAX=WEEKS[WEEKS.length-1].w;
+function sessionOn(date){const w=contWeek(date);if(w<W_MIN||w>W_MAX)return null;return getWeek(w).sessions[(date.getDay()+6)%7]}
+function currentWeekNum(){const w=contWeek(today0());return Math.min(W_MAX,Math.max(W_MIN,w))}
 function ensureEdit(w){
   if(!S.edits[w]) S.edits[w]={plan:basePlan(WEEKS.find(x=>x.w===w)).map(x=>({...x})),days:{}};
   if(!S.edits[w].plan) S.edits[w].plan=basePlan(WEEKS.find(x=>x.w===w)).map(x=>({...x}));
@@ -787,7 +934,7 @@ function barChart({weeks,keyP,keyR,unit,height=220,fmt=v=>fmtInt(v)}){
   const W=640,H=height,pl=38,pr=8,pt=12,pb=26;
   const max = Math.max(10,...weeks.map(w=>Math.max(w[keyP],w[keyR])))*1.1;
   const nice = niceStep(max/4); const top = Math.ceil(max/nice)*nice;
-  const iw=(W-pl-pr)/weeks.length, bw=Math.min(16,iw*.32);
+  const iw=(W-pl-pr)/weeks.length, bw=Math.min(16,iw*.32), every=weeks.length>16?2:1;
   const y=v=>pt+(H-pt-pb)*(1-v/top);
   let g='';
   for(let v=0;v<=top+1e-6;v+=nice){g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#eef0f2"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="#9aa1ab">${fmtInt(v)}</text>`}
@@ -796,9 +943,9 @@ function barChart({weeks,keyP,keyR,unit,height=220,fmt=v=>fmtInt(v)}){
     const cur = w.status==='current';
     if(cur) g+=`<rect x="${pl+iw*i+1}" y="${pt}" width="${iw-2}" height="${H-pt-pb}" fill="#FC4C02" opacity=".06" rx="6"/>`;
     g+=`<rect x="${cx-bw-1}" y="${y(w[keyP])}" width="${bw}" height="${Math.max(0,y(0)-y(w[keyP]))}" rx="3" fill="#e4e6ea"/>`;
-    if(w.status!=='future') g+=`<rect x="${cx+1}" y="${y(w[keyR])}" width="${bw}" height="${Math.max(0,y(0)-y(w[keyR]))}" rx="3" fill="${w.block==='B'?'#2563eb':'#FC4C02'}"/>`;
-    g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="10.5" font-weight="${cur?700:500}" fill="${cur?'#FC4C02':'#6b7280'}">S${w.w}</text>`;
-    g+=`<rect x="${pl+iw*i}" y="${pt}" width="${iw}" height="${H-pt-pb}" fill="transparent" data-tip="${esc(`<b>S${w.w} · ${w.phase}</b><br>Planifié : ${fmt(w[keyP])} ${unit}<br>Réalisé : ${w.status==='future'?'—':fmt(w[keyR])+' '+unit}`)}"/>`;
+    if(w.status!=='future') g+=`<rect x="${cx+1}" y="${y(w[keyR])}" width="${bw}" height="${Math.max(0,y(0)-y(w[keyR]))}" rx="3" fill="${BLOCK_COLORS[w.block]||'#FC4C02'}"/>`;
+    if(cur||i%every===0)g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="10.5" font-weight="${cur?700:500}" fill="${cur?'#FC4C02':'#6b7280'}">S${wl(w.w)}</text>`;
+    g+=`<rect x="${pl+iw*i}" y="${pt}" width="${iw}" height="${H-pt-pb}" fill="transparent" data-tip="${esc(`<b>S${wl(w.w)} · ${w.phase}</b><br>${fmtDateFr(w.start)} → ${fmtDateFr(w.end)}<br>Planifié : ${fmt(w[keyP])} ${unit}<br>Réalisé : ${w.status==='future'?'—':fmt(w[keyR])+' '+unit}`)}"/>`;
   });
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
@@ -817,9 +964,14 @@ function bindTips(root=document){
 function renderDash(){
   const t0=today0();
   const cw = currentWeekNum();
-  const weeks = WEEKS.map(w=>getWeek(w.w));
+  const season = seasonOf(cw);
+  const weeks = WEEKS.filter(w=>w.w>=season.from&&w.w<=season.to).map(w=>getWeek(w.w));
+  const blocks = [...new Set(weeks.map(w=>w.block))];
   const cur = weeks.find(w=>w.w===cw);
-  const past = weeks.filter(w=>w.status!=='future');
+  const upcoming = GOALS.filter(id=>pd(RACES[id].date)>=t0);
+  const cdIds = (upcoming.length>=2?upcoming:GOALS.slice(-2)).slice(0,2);
+  const nextRace = upcoming[0]||'mmb';
+  const past = WEEKS.map(w=>getWeek(w.w)).filter(w=>w.status!=='future');
   const last4 = past.slice(-4);
   const avg4 = last4.reduce((s,w)=>s+w.rk,0)/Math.max(1,last4.length);
   const countdown = (id,cls)=>{const r=RACES[id];const d=daysBetween(t0,pd(r.date));
@@ -828,18 +980,18 @@ function renderDash(){
       <div class="lab">${d>0?'Compte à rebours':d===0?'Jour J':'Terminé'}</div>
       <div class="big num">${d>0?'J-'+d:d===0?'GO':'✓'}</div>
       <div class="ev">${r.short}</div>
-      <div class="meta">${fmtDateFr(r.date,{day:1})}${r.start?' · '+r.start:''} · ${r.km} km · ${fmtInt(r.dplus)} D+</div>
-      <div class="meta">Prédiction ${r.prediction}</div></div>`};
+      <div class="meta">${fmtDateFr(r.date,{day:1})}${r.start?' · '+r.start:''} · ${fmtKm(r.km,2)} km · ${fmtInt(r.dplus)} D+</div>
+      <div class="meta">Prédiction ${r.prediction}${r.goal?' · objectif '+r.goal:''}</div></div>`};
   const pct = cur.pk? Math.min(100,cur.rk/cur.pk*100):0;
   const shoes = shoeList();
   const prod = shoes.find(s=>s.id==='33765917');
   const acts = activities().slice().sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time)).slice(0,8);
   return `
   <div class="grid g4">
-    ${countdown('utbv','')}
-    ${countdown('saintelyon','blue')}
+    ${countdown(cdIds[0],'')}
+    ${countdown(cdIds[1],'blue')}
     <div class="card kpi">
-      <div class="lab">Semaine S${cw} · ${cur.phase}</div>
+      <div class="lab">Semaine S${wl(cw)} · ${cur.phase}</div>
       <div class="val num">${fmtKm(cur.rk)} <small>/ ${fmtKm(cur.pk)} km</small></div>
       <div class="bar"><i style="width:${pct}%"></i></div>
       <div class="small muted" style="margin-top:8px">${fmtInt(cur.rd)} / ${fmtInt(cur.pd)} m D+${cur.foot.length?` · +${cur.foot.length} foot`:''}${cur.ride.length?` · +${cur.ride.length} vélo`:''}</div>
@@ -848,27 +1000,27 @@ function renderDash(){
       <div class="lab">Moyenne 4 dernières semaines</div>
       <div class="val num">${fmtKm(avg4)} <small>km/sem</small></div>
       <div class="small muted" style="margin-top:8px">${fmtInt(last4.reduce((s,w)=>s+w.rd,0)/Math.max(1,last4.length))} m D+/sem · Prodigio ${fmtInt(prod.km)} km</div>
-      <div class="small" style="margin-top:6px"><span class="pill g">Forme : TdlM 3h44 · Drutel 4:55/km</span></div>
+      <div class="small" style="margin-top:6px"><span class="pill g">Dernière course : Sainté-Lyon 9h43 · FC 144</span></div>
     </div>
   </div>
 
   <div class="grid g3" style="margin-top:16px">
     <div class="card span2">
-      <h2>Mot du coach · S${cw}<span class="r">${fmtDateFr(cur.start)} → ${fmtDateFr(cur.end)}</span></h2>
+      <h2>Mot du coach · S${wl(cw)}<span class="r">${fmtDateFr(cur.start)} → ${fmtDateFr(cur.end)}</span></h2>
       <div class="coach">${esc(COACH_WORDS[cw]||'')}</div>
       <h3>Séances de la semaine</h3>
       <div class="circles">${cur.sessions.map(s=>{const T=TYPES[s.type];const fill=s.done;
         return `<div class="circ ${s.isToday?'today':''}" data-tip="${esc(`<b>${DAYS_L[s.i]} · ${s.title}</b><br>Prévu : ${fmtKm(s.km)} km · ${s.dplus} m<br>${s.ak?`Réalisé : ${fmtKm(s.ak)} km · ${fmtInt(s.ad)} m`:s.done?'Fait':'À faire'}`)}">
-          <div class="c" style="border-color:${T.color};${fill?`background:${T.color};color:#fff`:`color:${shade(T.color)}`}">${s.type==='REPOS'?(fill?'✓':'—'):fill&&s.ak?fmtKm(s.ak,0):fmtKm(s.km,0)}</div>
+          <div class="c" style="border-color:${T.color};${fill?`background:${T.color};color:#fff`:`color:${shade(T.color)}`}">${s.type==='REPOS'?(fill?'✓':'—'):fill&&s.ak?fmtKm(s.ak,0):s.km?fmtKm(s.km,0):(fill?'✓':T.label[0])}</div>
           <div class="d">${DAYS[s.i]}</div><div class="muted" style="font-size:11px">${T.label}</div></div>`}).join('')}</div>
-      <div class="row" style="margin-top:12px"><button class="btn sm" data-goplan="${cw}">Ouvrir le plan S${cw}</button><span class="small muted">Cercle plein = séance faite. Valeur = km réalisés, sinon km prévus.</span></div>
+      <div class="row" style="margin-top:12px"><button class="btn sm" data-goplan="${cw}">Ouvrir le plan S${wl(cw)}</button><span class="small muted">Cercle plein = séance faite. Valeur = km réalisés, sinon km prévus.</span></div>
       <div class="grid g2" style="margin-top:14px;gap:10px">${[0,1].map(k=>{const s=sessionOn(addDays(t0,k));if(!s)return '';
         return `<div style="border:1px solid var(--line2);border-radius:12px;padding:12px">
           <div class="row"><b>${k?'Demain':'Aujourd\'hui'}</b><span class="muted small">${fmtDateFr(s.date,{day:1})}</span><span class="sp"></span>${typeBadge(s.type)}</div>
           <div style="font-weight:600;margin-top:6px">${esc(s.title)}${s.km?` · ${fmtKm(s.km)} km · ${s.dplus} m`:''}</div>
           <div class="small muted">${s.bpm&&s.bpm!=='—'?'♥ '+esc(s.bpm)+' · ':''}${s.pace&&s.pace!=='—'?'⏱ '+esc(s.pace):''}</div>
           ${s.note?`<div class="small" style="margin-top:4px">${esc(s.note)}</div>`:''}</div>`}).join('')}</div>
-      <div class="row" style="margin-top:10px"><button class="btn sm pri" data-race-go="utbv">Stratégie UTBV</button><button class="btn sm" data-tab="coach">Demander au coach</button></div>
+      <div class="row" style="margin-top:10px"><button class="btn sm pri" data-race-go="${nextRace}">Parcours ${esc(RACES[nextRace].short)}</button><button class="btn sm" data-tab="coach">Demander au coach</button></div>
     </div>
     <div class="card">
       <h2>Chaussures<span class="r">km Strava</span></h2>
@@ -878,7 +1030,7 @@ function renderDash(){
 
   <div class="grid g2" style="margin-top:16px">
     <div class="card">
-      <h2>Volume hebdo · km<span class="r lg"><span><i style="background:#e4e6ea"></i>Planifié</span><span><i style="background:#FC4C02"></i>Bloc A</span><span><i style="background:#2563eb"></i>Bloc B</span></span></h2>
+      <h2>Volume hebdo · km<span class="r lg"><span><i style="background:#e4e6ea"></i>Planifié</span>${blocks.map(b=>`<span><i style="background:${BLOCK_COLORS[b]}"></i>${esc(BLOCK_NAMES[b].split(' · ')[0])}</span>`).join('')}</span></h2>
       ${barChart({weeks,keyP:'pk',keyR:'rk',unit:'km',fmt:v=>fmtKm(v)})}
     </div>
     <div class="card">
@@ -894,7 +1046,7 @@ function renderDash(){
     </div>
     <div class="card">
       <h2>Courses de référence</h2>
-      ${['drutel','tdlm','monteynard','paladru'].map(id=>{const r=RACES[id];return `<div class="act">
+      ${['saintelyon','drutel','tdlm','monteynard','paladru'].map(id=>{const r=RACES[id];return `<div class="act">
         <div class="ic" style="background:var(--orange-s);color:var(--orange-d)">${id==='paladru'?'!':'★'}</div>
         <div style="min-width:0;flex:1"><div class="nm">${esc(r.name)}</div>
         <div class="st"><span><b>${r.km}</b> km</span><span><b>${fmtInt(r.dplus)}</b> D+</span><span><b>${r.time}</b></span>${r.hr?`<span>FC <b>${r.hr}</b></span>`:''}${r.date?`<span>${fmtDateFr(r.date)}</span>`:''}</div>
@@ -912,7 +1064,7 @@ function shoeRow(s){
     ${s.cap?`<div class="bar"><i style="width:${pct}%;background:${col}"></i></div>`:''}</div>`;
 }
 function actRow(a){
-  const ic = a.type==='Ride'?['V','#e0f2f1','#0d9488']:a.type==='Foot'?['F','#f1f5f9','#475569']:a.dplus>300?['T','#fff1ea','#d93f00']:['R','#e8f7ee','#11733a'];
+  const ic = a.type==='Ride'?['V','#e0f2f1','#0d9488']:isGym(a.type)?['M','#f3e8ff','#6d28d9']:a.type==='Foot'?['F','#f1f5f9','#475569']:a.dplus>300?['T','#fff1ea','#d93f00']:['R','#e8f7ee','#11733a'];
   const pace = a.type==='Run'&&a.km>0? fmtPace(a.moving/a.km)+'/km':a.type==='Ride'?(a.km/(a.moving/3600)).toFixed(1)+' km/h':'';
   const shoe = SHOES_BASE.find(s=>s.id===a.gear);
   return `<div class="act"><div class="ic" style="background:${ic[1]};color:${ic[2]}">${ic[0]}</div>
@@ -930,12 +1082,14 @@ function renderPlan(){
   S.planWeek = w;
   const wk = getWeek(w);
   const ed = S.editMode;
+  const season = seasonOf(w);
   return `
   <div class="card">
-    <div class="chips" id="wkchips">${WEEKS.map(x=>{const g=getWeek(x.w);return `<button class="chip ${x.w===w?'on':''}" data-week="${x.w}">S${x.w}${g.status==='current'?' •':''}</button>`}).join('')}</div>
+    <div class="chips" style="margin-bottom:8px">${SEASONS.map(x=>`<button class="chip ${x===season?'on':''}" data-week="${x===season?w:Math.min(x.to,Math.max(x.from,currentWeekNum()))}">${esc(x.label)}</button>`).join('')}</div>
+    <div class="chips" id="wkchips">${WEEKS.filter(x=>x.w>=season.from&&x.w<=season.to).map(x=>{const g=getWeek(x.w);return `<button class="chip ${x.w===w?'on':''}" data-week="${x.w}" title="${esc(x.phase+' · '+fmtDateFr(g.start))}">S${wl(x.w)}${g.status==='current'?' •':''}</button>`}).join('')}</div>
     <div class="wkhead" style="margin-top:14px">
-      <div><div class="small muted">Bloc ${wk.block} · ${fmtDateFr(wk.start)} → ${fmtDateFr(wk.end)}</div>
-      <div class="tt">S${w} · ${wk.phase} ${wk.status==='current'?'<span class="pill o">En cours</span>':''}${wk.edited?' <span class="pill">Modifiée</span>':''}</div></div>
+      <div><div class="small muted">${esc(BLOCK_NAMES[wk.block]||'Bloc '+wk.block)} · ${fmtDateFr(wk.start)} → ${fmtDateFr(wk.end)} ${wk.start.getFullYear()}</div>
+      <div class="tt">S${wl(w)} · ${wk.phase} ${wk.status==='current'?'<span class="pill o">En cours</span>':''}${wk.edited?' <span class="pill">Modifiée</span>':''}</div></div>
       <div class="sp"></div>
       <div class="stats">
         <div class="stat"><div class="l">Planifié</div><div class="v num">${fmtKm(wk.pk)} km · ${fmtInt(wk.pd)} m</div></div>
@@ -946,7 +1100,7 @@ function renderPlan(){
     <div class="coach" style="margin-top:12px">${esc(COACH_WORDS[w]||'')}</div>
     <div class="row" style="margin-top:12px">
       <button class="btn ${ed?'pri':''}" data-act="edit">${ed?'Terminer l\'édition':'Mode édition'}</button>
-      ${wk.edited?`<button class="btn" data-act="resetweek">Réinitialiser S${w}</button>`:''}
+      ${wk.edited?`<button class="btn" data-act="resetweek">Réinitialiser S${wl(w)}</button>`:''}
       <span class="small muted">${ed?'Glisse les séances pour les réordonner (ou flèches sur mobile). Les jours restent fixes.':'Coche une séance pour la marquer faite. Réalisé = Strava, sauf saisie manuelle.'}</span>
     </div>
     <div id="sesslist" style="margin-top:6px">${wk.sessions.map(s=>ed?sessEdit(s,w):sessView(s,w)).join('')}</div>
@@ -954,7 +1108,7 @@ function renderPlan(){
 }
 function sessView(s,w){
   const T=TYPES[s.type];
-  const actNames = s.acts.filter(a=>a.type!=='Run').map(a=>a.type==='Foot'?'Foot':'Vélo '+fmtKm(a.km)+' km');
+  const actNames = s.acts.filter(a=>a.type!=='Run').map(a=>a.type==='Foot'?'Foot':a.type==='Ride'?'Vélo '+fmtKm(a.km)+' km':isGym(a.type)?'Renfo':a.type);
   return `<div class="sess ${s.done?'done':''} ${s.isToday?'today':''}">
     <div class="day"><b>${DAYS[s.i]}</b><span>${s.date.getDate()}/${s.date.getMonth()+1}</span></div>
     <div class="typ">${typeBadge(s.type)}</div>
@@ -1016,11 +1170,14 @@ function swapSessions(w,a,b){
    ========================================================= */
 function renderCal(){
   const t0=today0();
-  const months=[[2026,7],[2026,8],[2026,9],[2026,10]];
+  const season=SEASONS.find(x=>x.id===S.calSeason)||seasonOf(currentWeekNum());
+  const months=season.months;
   const wkCache={};WEEKS.forEach(w=>wkCache[w.w]=getWeek(w.w));
-  const raceDates = {};['monteynard','tdlm','drutel','utbv','saintelyon'].forEach(id=>raceDates[RACES[id].date]=RACES[id]);
+  const raceDates = {};['monteynard','tdlm','drutel','utbv','saintelyon','cabornis','mathusalem','mmb'].forEach(id=>raceDates[RACES[id].date]=RACES[id]);
   const actMap = actsByDate();
-  let html=`<div class="card"><h2>Calendrier août → novembre 2026</h2>
+  const [y0,m0]=months[0],[y1,m1]=months[months.length-1];
+  let html=`<div class="card"><h2>Calendrier ${MONTHS[m0]} ${y0} → ${MONTHS[m1]} ${y1}</h2>
+    <div class="chips" style="margin-bottom:10px">${SEASONS.map(x=>`<button class="chip ${x===season?'on':''}" data-season="${x.id}">${esc(x.label)}</button>`).join('')}</div>
     <div class="legend">${Object.keys(TYPES).map(k=>typeBadge(k)).join('')}</div>
     <div class="small muted" style="margin-top:8px">Totaux hebdo = planifié / réalisé, courses incluses. Clique un jour pour ouvrir sa semaine.</div></div>`;
   for(const [y,m] of months){
@@ -1029,7 +1186,7 @@ function renderCal(){
     html+=`<div class="card" style="margin-top:16px"><h2 style="text-transform:capitalize">${MONTHS[m]} ${y}</h2><div class="cal">
       ${DAYS.map(x=>`<div class="h">${x}</div>`).join('')}<div class="h">Semaine</div>`;
     while(d<=last){
-      const wn=isoWeek(d);const wk=wkCache[wn];
+      const wn=contWeek(d);const wk=wkCache[wn];
       for(let i=0;i<7;i++){
         const day=addDays(d,i);const ds=ymd(day);const out=day.getMonth()!==m;
         const s=wk?wk.sessions[i]:null;const race=raceDates[ds];
@@ -1043,8 +1200,8 @@ function renderCal(){
         else if(s&&s.done&&s.type==='REPOS'&&!out) inner+=`<div class="rk">✓</div>`;
         html+=`<div class="cell ${out?'out':''} ${+day===+t0?'today':''} ${race?'race':''}" ${wk?`data-goplan="${wn}"`:''}><div class="dn"><span>${day.getDate()}</span>${rk?'<span style="color:var(--green)">●</span>':''}</div>${inner}</div>`;
       }
-      html+= wk?`<div class="wtot" data-goplan="${wn}" style="cursor:pointer"><span class="muted">S${wn}</span><b class="num">${fmtKm(wk.pk)} / ${wk.status==='future'?'—':fmtKm(wk.rk)} km</b><span class="num muted">${fmtInt(wk.pd)} / ${wk.status==='future'?'—':fmtInt(wk.rd)} m</span></div>`
-               :`<div class="wtot"><span class="muted">S${wn}</span><span class="muted">hors plan</span></div>`;
+      html+= wk?`<div class="wtot" data-goplan="${wn}" style="cursor:pointer"><span class="muted">S${wl(wn)}</span><b class="num">${fmtKm(wk.pk)} / ${wk.status==='future'?'—':fmtKm(wk.rk)} km</b><span class="num muted">${fmtInt(wk.pd)} / ${wk.status==='future'?'—':fmtInt(wk.rd)} m</span></div>`
+               :`<div class="wtot"><span class="muted">S${wl(wn)}</span><span class="muted">hors plan</span></div>`;
       d=addDays(d,7);
     }
     html+=`</div></div>`;
@@ -1075,8 +1232,11 @@ function cumGain(pts){
   return {up,down,cu,cd};
 }
 const RACE_LIST = [
-  {id:'utbv',label:'UTBV 2026',kind:'goal'},
-  {id:'saintelyon',label:'Sainté-Lyon',kind:'goal'},
+  {id:'cabornis',label:'Cabornis 2027',kind:'goal'},
+  {id:'mathusalem',label:'Mathusalem 2027',kind:'goal'},
+  {id:'mmb',label:'MMB 42 km 2027',kind:'goal'},
+  {id:'saintelyon',label:'Sainté-Lyon',kind:'done'},
+  {id:'utbv',label:'UTBV 2026',kind:'done'},
   {id:'drutel',label:'Trail Drutel',kind:'done'},
   {id:'tdlm',label:'Trail de la Mine',kind:'done'},
   {id:'monteynard',label:'Monteynard',kind:'done'}
@@ -1084,6 +1244,7 @@ const RACE_LIST = [
 function raceProfile(id){
   const up=S.uploads[id];
   if(up) return {pts:up.pts.map(p=>({km:p[0],alt:p[1]})),src:'gpx',file:up.name,up:up.up,down:up.down};
+  if(id==='mathusalem') return {pts:MATH_GPX.pts.map(p=>({km:p[0],alt:p[1]})),src:'gpx',file:MATH_GPX.file,up:MATH_GPX.up,down:MATH_GPX.down,builtin:true};
   if(id==='saintelyon') return {pts:SL_GPX.pts.map(p=>({km:p[0],alt:p[1]})),src:'gpx',file:SL_GPX.file+' (trace officielle)',up:SL_GPX.up,down:SL_GPX.down,builtin:true};
   if(STREAMS[id]) return {pts:streamPts(id),src:'strava'};
   if(id==='utbv') return {pts:schemaPts(),src:'schema'};
@@ -1176,8 +1337,20 @@ const REFS = {
   tdlm:{label:'Trail de la Mine',km:28.45,dplus:1506,sec:13473},
   monteynard:{label:'Monteynard',km:39,dplus:2122,sec:20760},
   drutel:{label:'Trail Drutel',km:19.17,dplus:398,sec:5647},
-  paladru:{label:'Paladru',km:55,dplus:2000,sec:26400}
+  paladru:{label:'Paladru',km:55,dplus:2000,sec:26400},
+  saintelyon:{label:'Sainté-Lyon',km:80.65,dplus:2209,sec:35009}
 };
+/* Plan à temps cible pour une course objectif : même pondération que la Sainté-Lyon, sans pauses */
+const parseGoal = g=>{const m=String(g||'').match(/(\d+)h(\d{2})?/);return m?(+m[1])*3600+(+(m[2]||0))*60:null};
+function targetOf(id){return (S.targets||{})[id]||parseGoal(RACES[id].goal)||Math.round(predict(RACES[id].km,RACES[id].dplus,'saintelyon'))}
+const planTimeAt=(plan,x)=>{const r=plan.find(q=>x<=q.to+1e-6)||plan[plan.length-1];return r.cum-r.sec+r.sec*Math.max(0,Math.min(1,(x-r.from)/r.km))};
+function goalPlan(id,prof,g,secs,target){
+  const pts=prof.pts;const total=pts[pts.length-1].km;
+  const rows=secs.map(s=>{const st=statsBetween(pts,g,s.from,s.to);const km=s.to-s.from;const up=st.up*g.scale,down=st.down*g.dscale;
+    return {...s,km,up,down,a0:Math.round(st.a0),a1:Math.round(st.a1),w:(km+up/100+down/300)*(1+0.25*((s.from+s.to)/2)/total)}});
+  const W=rows.reduce((a,r)=>a+r.w,0);let cum=0;
+  return rows.map(r=>{const sec=target*r.w/W;cum+=sec;return {...r,sec,cum}});
+}
 function predict(km,dplus,ref='tdlm'){const r=REFS[ref];const ke=km+dplus/100,ke0=r.km+r.dplus/100;return r.sec*Math.pow(ke/ke0,1.06)}
 
 function renderGpx(){
@@ -1187,13 +1360,14 @@ function renderGpx(){
     <div class="drop" data-act="gpx">Dépose ou choisis un fichier .gpx pour <b>${esc(R.short)}</b><br><span class="small">ex. ${id==='utbv'?'ultra-trail-du-beaujolais-vert-2025-utbv-42-kilometres.gpx':id==='tdlm'?'TDLM_2026_-_29km.gpx':id==='drutel'?'virade_2026_trail_10_et_20kms.gpx':'trace officielle'}</span></div>
     ${S.uploads[id]?`<div class="row" style="margin-top:10px"><button class="btn sm" data-act="rmgpx">Retirer le GPX</button></div>`:''}</div>`;
   if(!prof){
+    const ke=R.km+R.dplus/100,tg=parseGoal(R.goal);
     return `<div class="card">${chips}</div>
     <div class="grid g2" style="margin-top:16px">
-      <div class="card"><h2>${esc(R.name)}</h2>
-        <div class="stats"><div class="stat"><div class="l">Date</div><div class="v">${fmtDateFr(R.date)} · ${R.start}</div></div><div class="stat"><div class="l">Distance</div><div class="v">${R.km} km</div></div><div class="stat"><div class="l">D+</div><div class="v">${fmtInt(R.dplus)} m</div></div><div class="stat"><div class="l">Prédiction</div><div class="v">${R.prediction}</div></div></div>
+      <div class="card"><h2>${esc(R.name)}<span class="r">${esc(R.loc||'')}</span></h2>
+        <div class="stats"><div class="stat"><div class="l">Date</div><div class="v">${fmtDateFr(R.date,{day:1})}${R.start?' · '+R.start:''}</div></div><div class="stat"><div class="l">Distance</div><div class="v">${R.km} km</div></div><div class="stat"><div class="l">D+</div><div class="v">${fmtInt(R.dplus)} m</div></div><div class="stat"><div class="l">Km-effort</div><div class="v">${fmtKm(ke)}</div></div></div>
+        <div class="stats" style="margin-top:10px"><div class="stat"><div class="l">Prédiction</div><div class="v">${R.prediction}</div></div>${R.goal?`<div class="stat"><div class="l">Objectif</div><div class="v">${esc(R.goal)}</div></div>`:''}<div class="stat"><div class="l">Modèle Sainté-Lyon</div><div class="v">${fmtDur(predict(R.km,R.dplus,'saintelyon'))}</div></div><div class="stat"><div class="l">Modèle TdlM</div><div class="v">${fmtDur(predict(R.km,R.dplus,'tdlm'))}</div></div></div>
         <p class="small" style="margin-top:12px">${esc(R.notes)}</p>
-        <div class="info">Modèle km-effort depuis le Trail de la Mine : <b>${fmtDur(predict(R.km,R.dplus,'tdlm'))}</b> à effort égal. Ajoute la nuit, le froid et le premier ultra : la fourchette ${R.prediction} reste la bonne base.</div>
-        <h3>Nutrition en course</h3>${kvTable(NUTRITION.sl)}</div>
+        <div class="info">Modèles km-effort à effort égal, niveau de fin 2026. ${tg?`L'objectif ${R.goal.split(' ')[0]} demande <b>${fmtKm(ke/(tg/3600))} km-effort/h</b>, contre 10,6 à la Sainté-Lyon. `:''}${id==='mmb'?'L\'altitude et le terrain technique ralentissent au-delà du modèle : compte 5 à 10 % de plus.':id==='cabornis'?'Le GPX officiel sort la veille : importe-le pour le profil et les tronçons.':''}</div></div>
       ${upl}</div>`;
   }
   const pts=prof.pts;const g=profileGain(prof,R);const scale=g.scale;
@@ -1201,8 +1375,9 @@ function renderGpx(){
   const canCut = id!=='utbv'&&prof.src!=='schema';
   const terrain = canCut&&S.cut==='terrain';
   const secs = terrain? terrainSegments(prof,g,cutsFor(id,prof)) : sectionsFor(id,prof);
-  const markers = id==='utbv'?UTBV_MARKERS.map(m=>({...m,kind:'rav'})):id==='saintelyon'?SL_POI:[];
-  const bands = !terrain&&id==='saintelyon'&&slCourse(prof)?SL_CLIMBS.map(c=>({from:c.from,to:c.to,label:'+'+c.gain})):[];
+  const mathOk = id==='mathusalem'&&Math.abs(total-RACES.mathusalem.km)<2;
+  const markers = id==='utbv'?UTBV_MARKERS.map(m=>({...m,kind:'rav'})):id==='saintelyon'?SL_POI:mathOk?[{km:0,label:'Fleurie',kind:'end'},{km:14.2,label:'Point haut 802 m',kind:'top'},{km:24.6,label:'Pied du mur 266 m',kind:'end'}]:[];
+  const bands = !terrain&&id==='saintelyon'&&slCourse(prof)?SL_CLIMBS.map(c=>({from:c.from,to:c.to,label:'+'+c.gain})):!terrain&&mathOk?MATH_CLIMBS.map(c=>({from:c.from,to:c.to,label:'+'+c.gain})):[];
   const P=profileSVG(pts,{sections:secs,markers,bands});lastGeom=P;
   let strat='',head='';
   if(id==='utbv'){
@@ -1256,6 +1431,25 @@ function renderGpx(){
       <div class="small muted" style="margin-top:8px">Ravitos : waypoints du GPX officiel ; type et barrières (heure du dimanche, en sortie de ravito) : règlement saintelyon.com 2026. Point culminant et montées : calculés sur la trace.</div></div>`;
     head+=crewCard(plan);
     strat=`<div class="card"><h2>Nutrition Sainté-Lyon</h2>${kvTable(NUTRITION.sl)}<p class="small muted" style="margin-bottom:0">${esc(R.notes)}</p></div>`;
+  } else if(R.goal&&!STREAMS[id]){
+    const target=targetOf(id);const plan=goalPlan(id,prof,g,secs,target);
+    const lo=Math.round(target*0.8/300)*300,hi=Math.round(target*1.25/300)*300;
+    const rows=plan.map(r=>`<tr><td class="num"><b>${fmtKm(r.from,1)}→${fmtKm(r.to,1)}</b>${r.type?'<br>'+terrainPill(r):''}</td><td class="r num">${fmtKm(r.km,1)}</td><td class="r num">+${fmtInt(r.up)}<br><span class="muted">-${fmtInt(r.down)}</span></td><td class="r num">${r.a0} → ${r.a1}</td>
+      <td class="r num"><b>${fmtPace(r.sec/r.km)}</b></td><td class="r num">${fmtDur(r.sec)}</td><td class="r num"><b>${fmtDur(r.cum)}</b></td></tr>`).join('');
+    head=`<div class="card"><h2>Plan de course<span class="r">temps cible ${fmtDur(target)}${R.goal?' · objectif '+esc(R.goal.split(' ')[0]):''}</span></h2>
+      <div class="row"><span class="small muted">${fmtDur(lo)}</span><input type="range" min="${lo}" max="${hi}" step="60" value="${target}" id="goalT" style="flex:1"><span class="small muted">${fmtDur(hi)}</span></div>
+      <div class="grid g3" style="margin-top:12px;gap:10px">
+        <div class="stat"><div class="l">Prédiction coach</div><div class="v">${R.prediction}</div></div>
+        <div class="stat"><div class="l">Modèle Sainté-Lyon</div><div class="v">${fmtDur(predict(R.km,R.dplus,'saintelyon'))}</div></div>
+        <div class="stat"><div class="l">Km-effort / h au temps cible</div><div class="v">${fmtKm((total+g.total/100)/(target/3600))}</div></div>
+      </div>
+      <div class="info" style="margin-top:12px">Temps réparti par km-effort (km + D+/100 + D-/300) avec une fatigue qui croît jusqu'à +25 % en fin de course. Sainté-Lyon : 10,6 km-effort/h. Le curseur règle le temps cible.</div>
+      <div class="tw" style="margin-top:12px"><table><thead><tr><th>Tronçon km</th><th class="r">km</th><th class="r">D+ / D-</th><th class="r">Altitude</th><th class="r">Allure</th><th class="r">Temps</th><th class="r">Passage</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    if(mathOk)head+=`<div class="card" style="margin-top:16px"><h2>Montées clés<span class="r">calculées sur la trace officielle</span></h2>
+      <div class="tw"><table><thead><tr><th>km</th><th class="r">D+</th><th class="r">Pente moy.</th><th class="r">Passage au sommet</th></tr></thead><tbody>${MATH_CLIMBS.map(c=>{const sec=planTimeAt(plan,c.to);
+        return `<tr><td class="num"><b>${fmtKm(c.from,1)} → ${fmtKm(c.to,1)}</b></td><td class="r num">+${c.gain} m</td><td class="r num">${String(c.pct).replace('.',',')} %</td><td class="r num">${fmtDur(sec)}</td></tr>`}).join('')}</tbody></table></div>
+      <div class="small muted" style="margin-top:8px">Grande descente km 14,2 → 19,4 : -376 m à 7 %. C'est là que tu gagnes le plus de temps.</div></div>`;
+    strat=`<div class="card"><h2>Notes course</h2><p style="margin-top:0" class="small">${esc(R.notes||'')}</p></div>`;
   } else {
     const isDone=!!STREAMS[id]&&prof.src==='strava';
     const rows=secs.map(s=>{const st=statsBetween(pts,g,s.from,s.to);const dist=s.to-s.from;
@@ -1297,6 +1491,7 @@ after.gpx = ()=>{
   if(lastGeom)bindProfile(pts,lastGeom,g);
   const r=$('#utbvT');if(r)r.addEventListener('input',()=>{S.utbvTarget=+r.value;save();const y=scrollY;render();scrollTo(0,y)});
   const r2=$('#slT');if(r2)r2.addEventListener('input',()=>{S.slTarget=+r2.value;save();const y=scrollY;render();scrollTo(0,y)});
+  const r3=$('#goalT');if(r3)r3.addEventListener('input',()=>{S.targets={...(S.targets||{}),[S.raceId]:+r3.value};save();const y=scrollY;render();scrollTo(0,y)});
 };
 /* Plan Sainté-Lyon : répartition du temps cible par tronçon de ravito */
 /* Découpage par le terrain : montées, descentes et portions roulantes.
@@ -1506,6 +1701,7 @@ function renderZones(){
       <div class="tw"><table><thead><tr><th>Événement</th><th class="r">Distance</th><th class="r">D+</th><th>Prédiction</th><th class="r">Modèle TdlM</th><th>Base</th></tr></thead><tbody>
         <tr><td><b>UTBV</b></td><td class="r">42,5 km</td><td class="r">2173 m</td><td><b>5h10-5h25</b></td><td class="r">${fmtDur(predict(42.53,2173))}</td><td class="small">TdlM extrapolé + marge course A</td></tr>
         <tr><td><b>Sainté-Lyon</b></td><td class="r">~80 km</td><td class="r">~2200 m</td><td><b>10h30-12h00</b></td><td class="r">${fmtDur(predict(80,2200))}</td><td class="small">Extrapolation Monteynard, premier ultra, nuit</td></tr>
+        ${['cabornis','mathusalem','mmb'].map(id=>{const R=RACES[id];return `<tr><td><b>${esc(R.short)}</b><br><span class="muted small">${fmtDateFr(R.date)} 2027</span></td><td class="r">${fmtKm(R.km,2)} km</td><td class="r">${fmtInt(R.dplus)} m</td><td><b>${R.prediction.replace(/ — /,'-')}</b>${R.goal?`<br><span class="small muted">objectif ${esc(R.goal.split(' ')[0])}</span>`:''}</td><td class="r">${fmtDur(predict(R.km,R.dplus))}</td><td class="small">Modèle Sainté-Lyon ${fmtDur(predict(R.km,R.dplus,'saintelyon'))}, progression hivernale attendue</td></tr>`}).join('')}
         <tr><td><b>Semi route</b></td><td class="r">21,1 km</td><td class="r">0 m</td><td><b>1h42-1h48</b></td><td class="r">${fmtDur(predict(21.1,0,'drutel'))}<br><span class="muted small">modèle Drutel</span></td><td class="small">Extrapolation 5K 20:13</td></tr>
       </tbody></table></div>
       <h3>Calculateur</h3>
@@ -1555,7 +1751,7 @@ function mcpParams(){
 /* Parcours vus par le coach : mêmes calculs que l'onglet Parcours */
 function courseData(id,withProfile=false){
   const R=RACES[id];const prof=raceProfile(id);if(!R)return null;
-  const base={id,nom:R.name,date:R.date||null,depart:R.start||null};
+  const base={id,nom:R.name,date:R.date||null,depart:R.start||null,objectif:R.goal||null,prediction:R.prediction||null,notes:R.notes||null};
   if(!prof)return {...base,distance_km:R.km,dplus:R.dplus,source:'brief, pas de profil'};
   const pts=prof.pts;const g=profileGain(prof,R);const total=pts[pts.length-1].km;
   const src=prof.src==='gpx'?'GPX '+prof.file:prof.src==='strava'?'activité Strava (réalisé)':'profil schématique du brief';
@@ -1575,6 +1771,8 @@ function courseData(id,withProfile=false){
       out.montees=SL_CLIMBS.map(c=>({km:c.from+'-'+c.to,dplus:c.gain,pente_pct:c.pct}))}}
   if(id==='utbv'){out.temps_cible=fmtDur(S.utbvTarget);const up=utbvPlan(S.utbvTarget);out.temps_final_plan=fmtDur(up[up.length-1].cum);
     out.troncons.forEach((t,i)=>{if(up[i]){t.allure_plan=fmtPace(up[i].sec/up[i].km);t.passage=fmtDur(up[i].cum);if(up[i].custom)t.allure_modifiee=true}})}
+  if(R.goal&&!STREAMS[id]){const t=targetOf(id);const pl=goalPlan(id,prof,g,sectionsFor(id,prof),t);out.temps_cible=fmtDur(t);out.temps_final_plan=fmtDur(pl[pl.length-1].cum);
+    out.troncons.forEach((x,i)=>{if(pl[i]){x.allure_plan=fmtPace(pl[i].sec/pl[i].km);x.passage=fmtDur(pl[i].cum)}})}
   if(R.time)out.temps_realise=R.time;
   if(withProfile){const prof1=[];let next=0;for(const q of pts){if(q.km>=next-1e-6){prof1.push([+q.km.toFixed(1),Math.round(q.alt)]);next+=1}}
     const last=pts[pts.length-1];prof1.push([+last.km.toFixed(2),Math.round(last.alt)]);out.profil_1km=prof1}
@@ -1584,18 +1782,20 @@ function coursesForPrompt(){
   return RACE_LIST.map(r=>{const c=courseData(r.id);if(!c)return '';
     const tr=(c.troncons||[]).map(t=>`${t.de}-${t.a} km +${t.dplus}/-${t.dmoins}${t.nom?' '+t.nom:''}${(t.allure_cible||t.allure_plan)?' allure '+(t.allure_cible||t.allure_plan)+'/km'+(t.allure_modifiee?' (modifiée par Noa)':''):''}${t.passage?' arrivée '+t.passage:''}${t.pause_min?' pause '+t.pause_min+' min':''}${t.barriere_gpx?' barrière '+t.barriere_gpx:''}${t.temps?' réalisé '+t.temps+' FC '+(t.fc_moy||'?'):''}`).join(' | ');
     const extra=(c.lieux_cles?`\n  Lieux clés : ${c.lieux_cles.map(l=>`km ${l.km} ${l.lieu} (${l.alt} m, passage ${l.passage}${l.barriere_gpx?', barrière '+l.barriere_gpx:''})`).join(' | ')}`:'')+(c.montees?`\n  Montées : ${c.montees.map(m=>`km ${m.km} +${m.dplus} m à ${m.pente_pct} %`).join(' | ')}`:'');
-    return `- ${c.nom} : ${c.distance_km} km, ${c.dplus} D+${c.dmoins?', '+c.dmoins+' D-':''}${c.alt_min!=null?', alt '+c.alt_min+'-'+c.alt_max+' m':''}. Source : ${c.source}.${c.temps_cible?' Temps cible du dashboard : '+c.temps_cible+'.':''}${c.temps_final_plan?' Temps final avec les allures du plan : '+c.temps_final_plan+'.':''}\n  Tronçons : ${tr}${extra}`}).filter(Boolean).join('\n');
+    if(!c.troncons)return `- ${c.nom} (${c.date}${c.depart?', départ '+c.depart:''}) : ${c.distance_km} km, ${c.dplus} D+. Pas encore de trace. Prédiction ${c.prediction||'?'}${c.objectif?', objectif '+c.objectif:''}. ${c.notes||''}`;
+    return `- ${c.nom}${c.date?' ('+c.date+')':''} : ${c.distance_km} km, ${c.dplus} D+${c.dmoins?', '+c.dmoins+' D-':''}${c.alt_min!=null?', alt '+c.alt_min+'-'+c.alt_max+' m':''}. Source : ${c.source}.${c.temps_cible?' Temps cible du dashboard : '+c.temps_cible+'.':''}${c.temps_final_plan?' Temps final avec les allures du plan : '+c.temps_final_plan+'.':''}\n  Tronçons : ${tr}${extra}`}).filter(Boolean).join('\n');
 }
 function systemPrompt(){
   const cw=currentWeekNum();
-  const weeks=WEEKS.map(w=>getWeek(w.w));
-  const wkLines=weeks.map(w=>`S${w.w} (${ymd(w.start)}) ${w.phase} bloc ${w.block}: planifié ${fmtKm(w.pk)} km/${fmtInt(w.pd)} D+${w.status!=='future'?`, réalisé ${fmtKm(w.rk)} km/${fmtInt(w.rd)} D+`:''}${w.foot.length?`, ${w.foot.length} foot`:''}`).join('\n');
+  const season=seasonOf(cw);
+  const weeks=WEEKS.filter(w=>w.w>=season.from&&w.w<=season.to).map(w=>getWeek(w.w));
+  const wkLines=weeks.map(w=>`S${wl(w.w)} ${w.start.getFullYear()} (${ymd(w.start)}) ${w.phase}, ${BLOCK_NAMES[w.block]}: planifié ${fmtKm(w.pk)} km/${fmtInt(w.pd)} D+${w.status!=='future'?`, réalisé ${fmtKm(w.rk)} km/${fmtInt(w.rd)} D+`:''}${w.foot.length?`, ${w.foot.length} foot`:''}`).join('\n');
   const cur=getWeek(cw);
   const curLines=cur.sessions.map(s=>`${DAYS_L[s.i]} ${ymd(s.date)}: ${TYPES[s.type].label} "${s.title}" ${s.km} km/${s.dplus} D+, FC ${s.bpm}, allure ${s.pace}${s.note?`, note: ${s.note}`:''}${s.ak?` → réalisé ${fmtKm(s.ak)} km/${fmtInt(s.ad)} D+`:''}${s.done?' [fait]':''}`).join('\n');
   const shoes=shoeList().map(s=>`${s.name}: ${fmtInt(s.km)} km${s.cap?'/'+s.cap:''}, ${s.role}, ${SHOE_STATUS[s.status][0]}. ${s.note}`).join('\n');
   return `Tu es le coach trail running personnel de Noa Nardone. Tu réponds en français, de façon directe, concrète et chiffrée. Expertise : entraînement trail et ultra, physiologie de l'effort, nutrition sportive, stratégie de course, préparation mentale, prévention des blessures et matériel.
 
-Date du jour : ${ymd(today0())} (semaine S${cw}).
+Date du jour : ${ymd(today0())} (semaine S${wl(cw)}).
 
 PROFIL
 - 77 kg, Lissieu (Rhône). FC max 192. 5 km estimé 20:13. Voûte plantaire haute, pronateur probable. Pointure 42.5 (Saucony/Brooks 44, La Sportiva 45).
@@ -1603,7 +1803,7 @@ PROFIL
 - Allures : EF 5:39-6:30 (128-155 bpm), AS21 4:52-5:10 (155-170), AS10 4:30-4:52 (170-180), AS5 4:05-4:22 (180-190), VMA 3:40-3:55 (190+).
 
 COURSES DE RÉFÉRENCE
-- Monteynard 16/08/2026 : 39 km, 2122 D+, 5h46, FC 153/175. Pacing excellent, départ prudent, nouvelle référence.
+- Monteynard 12/07/2026 : 39 km, 2122 D+, 5h46, FC 153/175. Pacing excellent, départ prudent, nouvelle référence.
 - Paladru : 55 km, 2000 D+, 7h20. Départ trop ambitieux, explosion musculaire km 30. Leçon : ne plus partir trop vite.
 - Trail de la Mine 19/09/2026 : 28,45 km, 1506 D+, 3h44:33, FC 149/170, couru en contrôle, finish rapide (km 27 4:59). Meilleur indicateur de forme.
 - Trail Drutel 27/09/2026 : 19,17 km, 398 D+, 1h34:07 (4:55/km), FC 159/172. Objectif 1h40 battu.
@@ -1615,12 +1815,19 @@ OBJECTIFS
 - RÉSULTAT Sainté-Lyon (28-29/11/2026, terminée) : 80,44 km, 2513 D+, 9h43:29 (9h23:39 en mouvement), FC 144/170, départ de sa vague 23h45, negative split ${fmtDur(slActualAt(40.3))} puis ${fmtDur(SL_RESULT.elapsed-slActualAt(40.3))}. Passages réels : ${SL_RAVITOS.map(r=>r.short+' '+fmtDur(slActualAt(r.km))).join(', ')}, arrivée 9h43. Estimation du coach avant course : 9h20.
 - Sainté-Lyon 28/11/2026, départ 23h30 Saint-Étienne : 80,65 km, 2209 D+, 2537 D- (trace officielle), alt 164-926 m, nocturne, mixte sentier/bitume. Ravitos : ${SL_RAVITOS.map(r=>r.short+' '+r.name+' km '+r.km+' ('+r.kind+(r.cutoff?', barrière '+r.cutoff+' dimanche en sortie':'')+')').join(', ')}. Règlement 2026 : assistance personnelle interdite aux ravitos (élites seulement à Sainte-Catherine et Soucieu), accompagnement interdit hors zones spectateurs, bâtons interdits, semi-autosuffisance. R3 Saint-Genou est liquide seulement (eau, eau pétillante, coca). Guide accompagnateurs : accessibles = départ Saint-Étienne, R1 Saint-Christo (par le nord, D3 puis D6), R4 Soucieu (D25 depuis le rond-point de Thurins, zone de confort supporters), R5 Chaponost (D50, parking grand public), arrivée ; interdits en véhicule = R2 Sainte-Catherine et R3 Saint-Genou. Suivi live sur LiveTrail. Matériel obligatoire : sac ou ceinture, téléphone (LiveTrail recommandé), gobelet 15 cl, 1 L d'eau, frontale + piles, couverture de survie, sifflet, bande élastique, réserve alimentaire, veste imperméable, pièce d'identité ; kit grand froid possible. Prédiction 10h30-12h00. Premier ultra. Nutrition : 500-700 g glucides, gels + isotonique 5 premières heures puis solide tiède (soupe, riz, fromage, coca), bouillons chauds.
 
+OBJECTIFS SAISON 2027 (objectif principal : Marathon du Mont-Blanc)
+- Hiver : renfo force 2 fois par semaine et VO2, puis montée et descente. Volume et D+ remontent à partir de février-mars. Objectif transversal : vitesse ascensionnelle et vitesse en descente.
+- Trail des Cabornis, Le Canut, dimanche 07/03/2027 10h, Chasselay (Monts d'Or) : 23 km, environ 900 m D+ (nouveau parcours 2027, site officiel ; le 25 km fait 23 km cette année). GPX publié la veille. Bâtons interdits. Un ravito à mi-parcours. Passages : Carrière du Mont Py km 3,2 (290 D+), Poleymieux vieille église km 4,8 (310), Giverdi km 12,2 (575), Mont Thou km 14,5 (690), Poleymieux église km 17,4 (750). Prédiction 2h30-2h40. Course test : 2h15 correspondrait à 3h20 au Mathusalem.
+- Odyssée Beaujolaise, Mathusalem, dimanche 11/04/2027, Fleurie : 33,45 km, 1322 m D+/D- (trace officielle Trace de Trail 352450), alt 266-802 m. Montées : km 0-2,1 +146 m à 7 %, km 3,1-12,3 +453 m à 4,9 %, km 24,6-26,6 +234 m à 11,7 %, km 29,2-30,5 +110 m à 8,6 %. Grande descente km 14,2-19,4 -376 m à 7 %. Objectif de Noa : approcher 3h20 (14 km-effort/h). Prédiction du coach 3h35-3h45.
+- Marathon du Mont-Blanc 42 km, dimanche 27/06/2027, Chamonix : 42 km, environ 2540 m D+ (site officiel). Objectif de Noa : 5h. Prédiction du coach 5h40-6h00 ; l'altitude et la technicité ralentissent au-delà du modèle km-effort.
+- Repère : la Sainté-Lyon équivaut à 10,6 km-effort/h (9h43:29 pauses comprises).
+
 NUTRITION QUOTIDIENNE : 2800-3200 kcal en charge, 2400-2600 en affûtage. 55/25/20. Glucides 5-7 g/kg, protéines 1,6-1,8 g/kg. Post-SL 1,2 g/kg glucides + 0,3 g/kg protéines en 30 min. J-3 : 8-10 g/kg glucides, moins de fibres, 2-3 L eau salée.
 
 PLAN (volumes course à pied ; le foot est compté à part)
 ${wkLines}
 
-SEMAINE EN COURS S${cw}
+SEMAINE EN COURS S${wl(cw)}
 ${curLines}
 
 PARCOURS DU DASHBOARD (onglet Parcours, mêmes chiffres)
@@ -1891,9 +2098,10 @@ document.addEventListener('change',e=>{const el=e.target;
   el.blur();setPace(race,+i,v)});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.pacein){e.preventDefault();e.target.dispatchEvent(new Event('change',{bubbles:true}))}});
 document.addEventListener('click',e=>{
-  const t=e.target.closest('[data-tab],[data-week],[data-goplan],[data-done],[data-act],[data-race],[data-race-go],[data-mv],[data-q],[data-pace],[data-cut],[data-loadplan],[data-delplan]');
+  const t=e.target.closest('[data-tab],[data-week],[data-goplan],[data-done],[data-act],[data-race],[data-race-go],[data-mv],[data-q],[data-pace],[data-cut],[data-loadplan],[data-delplan],[data-season]');
   if(!t)return;
   if(t.dataset.tab) return go(t.dataset.tab);
+  if(t.dataset.season){S.calSeason=t.dataset.season;return render()}
   if(t.dataset.week){S.planWeek=+t.dataset.week;return render()}
   if(t.dataset.goplan){S.planWeek=+t.dataset.goplan;return go('plan')}
   if(t.dataset.race){S.raceId=t.dataset.race;return render()}
@@ -1920,8 +2128,8 @@ document.addEventListener('click',e=>{
   if(a==='edit'){S.editMode=!S.editMode;return render()}
   if(a==='resetweek'){
     /* confirmation en deux clics : le viewer bloque les boîtes de dialogue */
-    if(resetArmed!==S.planWeek){resetArmed=S.planWeek;t.textContent=`Confirmer la réinitialisation de S${S.planWeek}`;t.classList.add('pri');setTimeout(()=>{if(resetArmed===S.planWeek){resetArmed=null;softRender()}},4000);return}
-    resetArmed=null;delete S.edits[S.planWeek];save();toast(`S${S.planWeek} réinitialisée`);return render()}
+    if(resetArmed!==S.planWeek){resetArmed=S.planWeek;t.textContent=`Confirmer la réinitialisation de S${wl(S.planWeek)}`;t.classList.add('pri');setTimeout(()=>{if(resetArmed===S.planWeek){resetArmed=null;softRender()}},4000);return}
+    resetArmed=null;delete S.edits[S.planWeek];save();toast(`S${wl(S.planWeek)} réinitialisée`);return render()}
   if(a==='sync') return syncStrava();
   if(a==='stopchat'){if(chatCtl)chatCtl.abort();return}
   if(a==='gpx') return $('#gpxIn').click();
