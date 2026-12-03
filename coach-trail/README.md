@@ -39,6 +39,12 @@ npx http-server coach-trail
 
 **Hors de Claude (fichier ouvert localement) :** clé API Anthropic dans l'onglet Coach IA. Token Strava MCP facultatif. Les clés restent dans le `localStorage` et partent uniquement vers `api.anthropic.com`.
 
+## Changer de compte
+
+1. Onglet Zones & allures, carte « Sauvegarde et transfert » : **Exporter mes données** (fichier JSON).
+2. Depuis l'autre compte : publier `index.html` comme artefact, en demandant à Claude de le publier avec les capacités `sample`, `mcp` (connecteur Strava : list_activities, get_gear, get_activity_performance), `db`, `user` et `downloads`. Ou ouvrir le fichier localement.
+3. Même carte : **Importer une sauvegarde**, cliquer deux fois pour confirmer, choisir le fichier JSON.
+
 ## Persistance
 
 Éditions du plan, GPX importés, synchro et chat : base privée de l'artefact (`db`, propre à chaque lecteur) dans Claude. Sinon `window.storage`, puis `localStorage`.

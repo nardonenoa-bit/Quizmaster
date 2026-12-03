@@ -254,6 +254,7 @@ input[type=range]{accent-color:var(--orange);width:100%}
 </header>
 <main id="app"></main>
 <div class="tip" id="tip"></div>
+<input type="file" id="bakIn" accept=".json,application/json" class="hide">
 <input type="file" id="gpxIn" accept=".gpx,application/gpx+xml,application/xml,text/xml" class="hide">
 
 <script>
@@ -757,17 +758,20 @@ const S = {
 };
 const STORE_KEY='coachtrail:v1';
 async function loadState(){
-  const d = await store.get(STORE_KEY);
+  applyState(await store.get(STORE_KEY));
+}
+function applyState(d){
   if(d){Object.assign(S,{edits:d.edits||{},uploads:d.uploads||{},activities:d.activities||null,shoesKm:d.shoesKm||{},shoesExtra:d.shoesExtra||[],syncedAt:d.syncedAt||null,syncSource:d.syncSource||'snapshot',utbvTarget:d.utbvTarget||S.utbvTarget,slTarget:d.slTarget||S.slTarget,paces:d.paces||{},paceKm:d.paceKm||{},slPlans:d.slPlans||[],cut:d.cut||'rav',stops:d.stops||S.stops,countStops:d.countStops!==false,targets:d.targets||{},chat:d.chat||[]})}
 }
 let saveT=null;
 function save(){clearTimeout(saveT);saveT=setTimeout(()=>{
   let chat=S.chat.slice(-40);
-  const pack=()=>({edits:S.edits,uploads:S.uploads,activities:S.activities,shoesKm:S.shoesKm,shoesExtra:S.shoesExtra,syncedAt:S.syncedAt,syncSource:S.syncSource,utbvTarget:S.utbvTarget,slTarget:S.slTarget,paces:S.paces,paceKm:S.paceKm,slPlans:S.slPlans,cut:S.cut,stops:S.stops,countStops:S.countStops,targets:S.targets,chat});
+  const pack=()=>({...packState(),chat});
   /* limite 256 Ko par document : on raccourcit le chat si besoin */
   while(chat.length&&JSON.stringify(pack()).length>230000)chat=chat.slice(2);
   store.set(STORE_KEY,pack());
 },400)}
+function packState(){return {edits:S.edits,uploads:S.uploads,activities:S.activities,shoesKm:S.shoesKm,shoesExtra:S.shoesExtra,syncedAt:S.syncedAt,syncSource:S.syncSource,utbvTarget:S.utbvTarget,slTarget:S.slTarget,paces:S.paces,paceKm:S.paceKm,slPlans:S.slPlans,cut:S.cut,stops:S.stops,countStops:S.countStops,targets:S.targets,chat:S.chat}}
 
 function activities(){
   const src = S.activities || ACTIVITIES_SNAPSHOT;
@@ -1723,7 +1727,11 @@ function renderZones(){
   </div>
   <div class="card" style="margin-top:16px"><h2>Profil athlète</h2>
     ${kvTable([['Poids',ATHLETE.weight+' kg'],['Lieu',ATHLETE.location],['Pied','Voûte haute · '+ATHLETE.pronation],['Pointure','Standard '+ATHLETE.shoe_size.standard+' · running '+ATHLETE.shoe_size.running+' · La Sportiva '+ATHLETE.shoe_size.la_sportiva],['Strava','ID '+ATHLETE.strava_id]])}
-    <h3>Évolution matériel</h3><ul class="small" style="margin:0;padding-left:18px">${SHOE_NEXT.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+    <h3>Évolution matériel</h3><ul class="small" style="margin:0;padding-left:18px">${SHOE_NEXT.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>
+  <div class="card" style="margin-top:16px"><h2>Sauvegarde et transfert<span class="r">changer de compte ou d'appareil</span></h2>
+    <p class="small" style="margin-top:0">Tes données sont privées et liées à ton compte : plan modifié, séances cochées, GPX importés, synchro Strava, plans de course, temps cibles et chat. Exporte-les en fichier JSON, puis importe ce fichier depuis l'autre compte.</p>
+    <div class="row"><button class="btn pri" data-act="exportstate">Exporter mes données</button><button class="btn" data-act="importstate">Importer une sauvegarde</button></div>
+    <div class="small muted" style="margin-top:8px">L'import remplace les données de ce compte. Ta clé API n'est jamais incluse.</div></div>`;
 }
 after.zones = ()=>{
   const upd=()=>{const t=predict(+$('#pkm').value||0,+$('#pdp').value||0,$('#pref').value);$('#pout').textContent='≈ '+fmtDur(t)};
@@ -2133,6 +2141,10 @@ document.addEventListener('click',e=>{
   if(a==='sync') return syncStrava();
   if(a==='stopchat'){if(chatCtl)chatCtl.abort();return}
   if(a==='gpx') return $('#gpxIn').click();
+  if(a==='exportstate') return exportState();
+  if(a==='importstate'){
+    if(importArmed!==true){importArmed=true;t.textContent='Confirmer : remplacer mes données';t.classList.add('pri');setTimeout(()=>{if(importArmed){importArmed=false;softRender()}},5000);return}
+    importArmed=false;return $('#bakIn').click()}
   if(a==='rmgpx'){delete S.uploads[S.raceId];save();return render()}
   if(a==='savekeys'){const k=$('#kapi').value.trim(),s=$('#kstr').value.trim();if(k&&!k.startsWith('••'))local.set('ct_api_key',k);if(s&&!s.startsWith('••'))local.set('ct_strava_token',s);if(!s)local.set('ct_strava_token','');sdkPromise=null;toast('Réglages enregistrés');return render()}
   if(a==='clearkeys'){local.set('ct_api_key','');local.set('ct_strava_token','');return render()}
@@ -2142,6 +2154,22 @@ async function importGPX(f){
   try{const r=parseGPX(await f.text());S.uploads[S.raceId]={name:f.name,pts:r.pts,up:r.up,down:r.down};save();render();toast(`GPX importé : ${f.name} · ${fmtKm(r.pts[r.pts.length-1][0],1)} km · ${fmtInt(r.up)} m D+`)}
   catch(err){toast('GPX : '+err.message,'err')}
 }
+let importArmed=false;
+async function exportState(){
+  const data=JSON.stringify({app:'coach-trail',version:1,exportedAt:new Date().toISOString(),state:packState()});
+  const filename=`coach-trail-sauvegarde-${ymd(today0())}.json`;
+  let dl=null;try{dl=window.claude&&typeof window.claude.use==='function'?await window.claude.use('downloads'):null}catch(e){}
+  if(dl){try{await dl.save({filename,data});toast('Sauvegarde exportée')}catch(e){if(e&&e.code!=='declined')toast('Export impossible : '+(e.message||e.code),'err')}return}
+  try{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);toast('Sauvegarde exportée')}
+  catch(e){toast('Export impossible dans cette vue','err')}
+}
+async function importState(f){
+  try{const j=JSON.parse(await f.text());const st=j&&j.app==='coach-trail'?j.state:j;
+    if(!st||typeof st!=='object'||!('edits' in st||'activities' in st||'chat' in st))throw new Error('fichier non reconnu');
+    applyState(st);save();render();toast('Sauvegarde importée')}
+  catch(err){toast('Import : '+err.message,'err')}
+}
+$('#bakIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importState(f)});
 $('#gpxIn').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)importGPX(f)});
 document.addEventListener('dragover',e=>{if(S.tab==='gpx'&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
 document.addEventListener('drop',e=>{
